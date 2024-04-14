@@ -53,7 +53,6 @@ void mkp_get_krn_code(void **p_stext, void **p_etext);
 void mkp_get_krn_rodata(void **p_etext, void **p__init_begin);
 void mkp_get_krn_info(void **p_stext, void **p_etext, void **p__init_begin);
 
-#endif /* _DUMMY_KSYM_H_ */
 
 /*****************************************************
  *  debug.h //May remove later
@@ -63,3 +62,4 @@ void mkp_get_krn_info(void **p_stext, void **p_etext, void **p__init_begin);
 #define MKP_WARN(fmt, args...) do { pr_info("MKP_WARN: "fmt, ##args); } while (0)
 #define MKP_INFO(fmt, args...) do { pr_info("MKP_INFO: "fmt, ##args); } while (0)
 
+#endif /* _DUMMY_KSYM_H_ */
