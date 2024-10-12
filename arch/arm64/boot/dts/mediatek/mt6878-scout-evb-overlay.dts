@@ -26,16 +26,6 @@
 	};
 };
 
-&st21nfc {
-	/*clkreq-gpios = <&pio 152 0x0>;*/
-};
-
-&spi3 {
-	goodix_ts_spi@0 {
-		/*goodix,iovdd-gpio = <&pio 151 0x0>;*/
-	};
-};
-
 &mt6375_typec {
 	mmi,support_CID;
 };
