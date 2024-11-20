@@ -13,18 +13,23 @@
 /dts-v1/;
 /plugin/;
 
-#include "mediatek/mt6897-eqg-common-overlay.dtsi"
+#include "mediatek/mt6897-cybert-common-overlay.dtsi"
 
 /* Board match root node */
 / {
 	fragment@model {
 		target-path = "/";
 		__overlay__ {
-			mot,model = "eqg";
-			mot,board-id = <0x41 0x9100>;
+			mot,model = "cybert";
+			mot,board-id = <0x43 0x9100>;
 		};
 	};
 };
 
-#include <eqg_evb/cust.dtsi>
+&mt6375_typec {
+       mmi,support_CID;
+};
+
+#include <cybert_evb/cust.dtsi>
+#include "mediatek/cust_cybert_camera_v4l2.dtsi"
 /*End of this file, DO NOT ADD ANYTHING HERE*/
