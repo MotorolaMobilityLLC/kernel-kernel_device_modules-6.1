@@ -39,6 +39,9 @@
 #ifndef _UFSFEATURE_H_
 #define _UFSFEATURE_H_
 
+#if defined(CONFIG_UFSHID_V3)
+#include <../v3/ufsfeature.h>
+#else
 #include <scsi/scsi_cmnd.h>
 #include <asm/unaligned.h>
 
@@ -221,4 +224,5 @@ static inline int ufsf_check_query(__u32 opcode)
 	return (opcode & 0xffff0000) >> 16 == UFSFEATURE_QUERY_OPCODE;
 }
 
+#endif /* CONFIG_UFSHID_V3 */
 #endif /* End of Header */

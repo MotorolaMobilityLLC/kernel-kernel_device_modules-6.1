@@ -38,6 +38,9 @@
 
 #ifndef _UFSHID_H_
 #define _UFSHID_H_
+#if defined(CONFIG_UFSHID_V3)
+#include <../v3/ufshid.h>
+#else
 
 #include <linux/interrupt.h>
 #include <linux/sysfs.h>
@@ -172,4 +175,5 @@ void ufshid_resume(struct ufsf_feature *ufsf);
 void ufshid_on_idle(struct ufsf_feature *ufsf);
 void ufshid_acc_io_stat_during_trigger(struct ufsf_feature *ufsf,
 				       struct ufshcd_lrb *lrbp);
+#endif /* CONFIG_UFSHID_V3 */
 #endif /* End of Header */
