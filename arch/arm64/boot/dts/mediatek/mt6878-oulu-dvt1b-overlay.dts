@@ -21,7 +21,7 @@
 		target-path = "/";
 		__overlay__ {
 			mot,model = "oulu";
-			mot,board-id = <0x47 0xB1B0>, <0x47 0xB200>, <0x47 0xC000>;
+			mot,board-id = <0x47 0xB1B0>;
 		};
 	};
 };
