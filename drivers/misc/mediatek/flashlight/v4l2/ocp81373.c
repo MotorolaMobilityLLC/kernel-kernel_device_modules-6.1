@@ -51,14 +51,14 @@
 #define FAULT_LED0_SHORT_CIRCUIT	(1<<5)
 
 /* VALUE DEFINE*/
-#define OCP81373_DEVICE_ID 				(0x11)
+#define OCP81373_DEVICE_ID 				(0x3A)
 #define OCP81373_ENABLE_LED_TORCH 		(0x08)
 #define OCP81373_ENABLE_LED_FLASH 		(0x0C)
 #define OCP81373_FLASH_TIMEOUT 			(0x0A)
 #define OCP81373_TORCH_RAMP_TIME   		(0x10)
 
 /*  FLASH Brightness
- *	min 11720uA, step 11720uA, max 1943000uA
+ *	min 11720uA, step 11720uA, max 1500000uA
  */
 #define OCP81373_FLASH_BRT_MIN 11720
 #define OCP81373_FLASH_BRT_STEP 11720
@@ -101,6 +101,7 @@ enum ocp81373_led_id {
 	OCP81373_LED_MAX
 };
 
+static int ocp81373_chip_id = -1;
 
 /* struct ocp81373_platform_data
  *
@@ -1006,6 +1007,14 @@ static int ocp81373_probe(struct i2c_client *client,
 
 	ocp81373_pinctrl_set(flash, OCP81373_PINCTRL_PIN_HWEN, OCP81373_PINCTRL_PINSTATE_HIGH);
 	mdelay(1);
+
+	rval = regmap_read(flash->regmap, REG_DEVICE_ID, &ocp81373_chip_id);
+	if (OCP81373_DEVICE_ID == ocp81373_chip_id) {
+		dev_info(flash->dev, "OCP81373 chip id matched!\n");
+	} else {
+		dev_err(flash->dev, "OCP81373 read chip id error...chipid=:0x%x, ret:%d\n", ocp81373_chip_id, rval);
+		return -1;
+	}
 
 	mutex_init(&flash->lock);
 	ocp81373_flash_data = flash;
