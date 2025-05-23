@@ -1001,6 +1001,31 @@ def get_overlay_modules_list():
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-regulator.ko")
         mgk_64_k61_device_modules.append("drivers/misc/mediatek/flashlight/v4l2/aw36518.ko")
 
+    if "fujilt" in DEFCONFIG_OVERLAYS:
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/misc/awinic/aw86927:aw86927")
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/input/misc/goodix_ppg_mmi:goodix_ppg_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/misc/sx937x_multi:sx937x_multi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/bq25980_mmi:bq25980_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/nu2115_mmi:nu2115_mmi")
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/power/sc8565_mmi:sc8565_mmi")
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/power/mmi_qns_system:mmi_qns_system")
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/input/touchscreen/focaltech_touch_v3_u_mmi:focaltech_touch_v3_u_mmi")
+        mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-dummy-cmd-60hz.ko")
+        mgk_64_k61_device_modules.append("drivers/power/supply/moto_wlc_alg.ko")
+
+        #new product
+        mgk_64_k61_device_modules.remove("drivers/gpu/drm/panel/dsi-panel-mot-csot-vtdr6130-636-fhdp-dphy-cmd-fuji.ko")
+        mgk_64_k61_device_modules.remove("drivers/gpu/drm/panel/dsi-panel-mot-csot-ft3683g-636-fhdp-dphy-cmd-fuji.ko")
+        mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-tm-nt37706-667-1220x2712-dphy-vdo-120hz.ko")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/cps4038_mmi:cps4038_mmi")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/flashlight/flashlights-ocp81373.ko")
+        mgk_64_k61_device_modules.remove("sound/soc/codecs/tfa9864/snd-soc-tfa9864.ko")
+        mgk_64_k61_device_modules.remove("drivers/regulator/aw37004-regulator.ko")
+        mgk_64_k61_device_modules.remove("drivers/misc/mediatek/flashlight/v4l2/aw36518.ko")
+        mgk_64_k61_device_modules.append("sound/soc/codecs/aw882xx/snd-soc-aw882xx.ko")
+        mgk_64_k61_device_modules.append("drivers/regulator/et5904.ko")
+        mgk_64_k61_device_modules.append("drivers/regulator/et59041c.ko")
+
     if "nice" in DEFCONFIG_OVERLAYS:
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/misc/fpc_fps_mmi:fpc_mtk_tee")
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/nfc/st54lnfc/st21nfc:st54lnfc")
