@@ -1009,7 +1009,6 @@ def get_overlay_modules_list():
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/nu2115_mmi:nu2115_mmi")
         mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/power/sc8565_mmi:sc8565_mmi")
         mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/power/mmi_qns_system:mmi_qns_system")
-        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/input/touchscreen/focaltech_touch_v3_u_mmi:focaltech_touch_v3_u_mmi")
         mgk_64_k61_device_modules.append("drivers/power/supply/moto_wlc_alg.ko")
 
         #new product
