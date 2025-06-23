@@ -73,14 +73,14 @@ static int tfa98xx_cali_r = 393216;
 static uint8_t fade_status = 0;
 static uint8_t is_fading = 0;
 static uint8_t is_need_fade = 0;
-static uint8_t g_step = 16;
+static uint8_t g_step = 17;
 static uint8_t mute_status = 1;
 static u32 support_1_8_V = 0;
 
 struct task_struct *fade_thrd;
 unsigned char tfa98xx_volume_tab[33] =
 {
-  250, 96, 90, 85, 80, 75, 70, 66, 62, 58, 54, 50, 44, 37, 30, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  250, 96, 96, 90, 85, 80, 75, 70, 66, 62, 58, 54, 50, 44, 37, 30, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
 static char *fw_name = "tfa98xx.cnt";
