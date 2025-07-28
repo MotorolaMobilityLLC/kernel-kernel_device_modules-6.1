@@ -686,6 +686,9 @@
 #define SENSOR_DRVNAME_MOT_FUJI_S5KJNS_UW_MIPI_RAW      "mot_fuji_s5kjns_uw_mipi_raw"
 
 
+#define MOT_VOLCANO_S5KJNS_SENSOR_ID                      0x38F2
+#define SENSOR_DRVNAME_MOT_VOLCANO_S5KJNS_MIPI_RAW        "mot_volcano_s5kjns_mipi_raw"
+
 /*PAS (PixArt Image)*/
 #define SENSOR_DRVNAME_PAS6180_SERIAL_YUV       "pas6180_serial_yuv"
 /*Panasoic*/
