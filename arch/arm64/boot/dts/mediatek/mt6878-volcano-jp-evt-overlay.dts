@@ -16,24 +16,42 @@
 #include "mediatek/mt6878-volcano-common-overlay.dtsi"
 #include "mediatek/webb-charger.dtsi"
 
+#define JP_RADIO 15
 
 /* Board match root node */
 / {
 	fragment@model {
 		target-path = "/";
 		__overlay__ {
-			mot,model = "aito";
-			mot,board-id = <0x41 0x9000>;
+			mot,model = "volcano";
+			mot,board-id = <(JP_RADIO << 8 | 0x44) 0xA000>;
 		};
 	};
 };
 
 &mt6375_typec {
-       mmi,support_CID;
+	mmi,en-moto-typec-otp;
 };
 
 &charger {
+	/*typec_otp*/
+	mmi,typecotp-charger;
 	mmi,wls-boost-using-otg;
+};
+
+&spmi {
+	second_pmic@5 {
+		regulators {
+			mt6369_mos_con1: mos-con1 {
+				regulator-name = "mt6369_mos_con1";
+			};
+		};
+	};
+};
+
+&mt6375_chg {
+	mmi,otp-mos-regulator-name = "mt6369_mos_con1";
+	dcp15w-icl-max = <2000>; //mA
 };
 
 &cps_wls_charger {
@@ -73,5 +91,5 @@
 	lbat-limit-freq = <1200000 700000 600000>;
 };
 
-#include <aito_pvt/cust.dtsi>
+#include <volcano_evt/cust.dtsi>
 /*End of this file, DO NOT ADD ANYTHING HERE*/
