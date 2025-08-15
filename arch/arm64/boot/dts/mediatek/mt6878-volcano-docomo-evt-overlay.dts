@@ -23,7 +23,7 @@
 	fragment@model {
 		target-path = "/";
 		__overlay__ {
-			mot,model = "aito";
+			mot,model = "volcano";
 			mot,board-id = <(DOCOMO_RADIO << 8 | 0x44) 0xA000>;
 		};
 	};
