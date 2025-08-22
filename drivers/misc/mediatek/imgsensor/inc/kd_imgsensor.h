@@ -692,6 +692,9 @@
 #define MOT_VOLCANO_S5KGN8_SENSOR_ID               	  0x08e9
 #define SENSOR_DRVNAME_MOT_VOLCANO_S5KGN8_MIPI_RAW        "mot_volcano_s5kgn8_mipi_raw"
 
+#define MOT_VOLCANO_S5KKDS_SENSOR_ID                      0x484F
+#define SENSOR_DRVNAME_MOT_VOLCANO_S5KKDS_MIPI_RAW        "mot_volcano_s5kkds_mipi_raw"
+
 /*PAS (PixArt Image)*/
 #define SENSOR_DRVNAME_PAS6180_SERIAL_YUV       "pas6180_serial_yuv"
 /*Panasoic*/
