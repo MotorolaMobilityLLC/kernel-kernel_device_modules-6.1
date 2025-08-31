@@ -511,6 +511,8 @@ struct mmi_params {
 	struct mmi_cycle_cv_steps	*cycle_cv_steps;
 #endif
        bool			fast_update_uevent;
+
+	bool			cid_state;
 };
 /*moto mmi Functionality end*/
 
