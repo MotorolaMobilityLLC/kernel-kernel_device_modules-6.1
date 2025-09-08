@@ -344,6 +344,18 @@ config MOT_I2C_CONFLICT
 	help
 	  MOT I2C CONFLICT for VCM/OIS/Sensor
 
+config MOT_OIS_DEINIT
+        bool "For deinit gyro aux when closing camera"
+        default n
+        help
+          Enable it only for product that deinit gyro aux when closing camera
+
+config MOT_FW_UPDATE_DEBUG
+        bool "For manual update ois fw"
+        default n
+        help
+          Enable it only for product that manual update ois fw
+
 config NICE_RM_CAMERA_GT9764VAF
         bool "For NICE RM camera GT9764V AF power off delay"
         help

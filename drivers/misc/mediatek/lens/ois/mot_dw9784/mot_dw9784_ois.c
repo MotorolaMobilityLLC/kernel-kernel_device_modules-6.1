@@ -856,6 +856,12 @@ static int dw9784_release(struct dw9784_device *dw9784)
 	I2C_OPERATION_CHECK(ret);
 	ois_ctrl_data = SERVO_OFF;
 	ois_mdelay(4);
+#if IS_ENABLED(CONFIG_MOT_OIS_DEINIT)
+	//disable gyro aux
+	ret = ois_i2c_wr_u16(client, 0x7017, 0x0002);
+	if (dw9784_wait_check_register(0x7017, 0x8002) == FUNC_PASS)
+		LOG_INF("[dw9784_release] deinit gyro aux pass\n");
+#endif
 	ret = ois_i2c_wr_u16(client, DW9784_REG_CHIP_CTRL, OFF);
 	I2C_OPERATION_CHECK(ret);
 	ois_mdelay(10);
@@ -1307,6 +1313,10 @@ int dw9784_check_fw_download(void)
 		LOG_INF("[dw9784] fw_version_current = 0x%x, fw_version_latest = 0x%x",
 			              fw_version_current, fw_version_latest);
 
+#if IS_ENABLED(CONFIG_MOT_FW_UPDATE_DEBUG)
+		if (ois_fw_update > 0)
+			g_downloadByForce = 1;
+#endif
 		/* download firmware, check if need update, download firmware to flash */
 		if (g_downloadByForce || ((fw_version_current & 0xFFFF) < (fw_version_latest & 0xFFFF))) {
 			g_downloadByForce = 1;
@@ -1918,6 +1928,12 @@ static ssize_t ois_debug_store(struct device *dev,
 	LOG_INF("dw9784_ois_debug hfmgr(%d) dbg(%d) hall(%d) fw(%d) log_1(%d), log_2(%d), data(%d), buf:%s\n",
 		ois_hfmgr_test, ois_debug_en, ois_hall_check, ois_fw_update,
 		ois_log_en, ois_log_dbg_en, ois_data_dbg_en, buf);
+
+#if IS_ENABLED(CONFIG_MOT_FW_UPDATE_DEBUG)
+	if (ois_fw_update > 0) {
+		dw9784_download_fw();
+	}
+#endif
 
 	return size;
 }
