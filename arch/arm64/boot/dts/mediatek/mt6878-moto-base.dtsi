@@ -38,7 +38,10 @@
 	};
 	hall_phone_case_detect: hall_phone_case_detect {
 		compatible = "hall,hall_phone_case_detect";
-    };
+	};
+	mmi_lpm_dbg: mmi_lpm_dbg {
+		compatible = "mmi,lpm-dbg";
+	};
 };
 
 /*vol+/- keys swap*/

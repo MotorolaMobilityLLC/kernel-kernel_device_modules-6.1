@@ -36,6 +36,10 @@
 #include <lpm_sys_res_mbrain_plat.h>
 #endif
 
+#ifdef CONFIG_MMI_LPM_DBG
+#include <linux/mmi_lpm_dbg.h>
+#endif
+
 #define PCM_32K_TICKS_PER_SEC		(32768)
 #define PCM_TICK_TO_SEC(TICK)	(TICK / PCM_32K_TICKS_PER_SEC)
 
@@ -750,12 +754,24 @@ static int lpm_show_message(int type, const char *prefix, void *data)
 		pr_info("[name:spm&][SPM] %s", log_buf);
 		suspend_show_detailed_wakeup_reason(wakesrc);
 		lpm_dbg_spm_rsc_req_check(wakesrc->debug_flag);
+#ifdef CONFIG_MMI_LPM_DBG
+		/* record ap sleep time */
+		{
+			unsigned int sleep_time = PCM_TICK_TO_SEC(wakesrc->timer_out);
+			mmi_lpm_dbg_notify(SLEEP_TIME_TYPE_AP, sleep_time);
+			pr_info("[name:spm&][SPM] mmi_lpm Suspended for %d.%03d seconds",
+				sleep_time,
+				PCM_TICK_TO_SEC((wakesrc->timer_out %
+					PCM_32K_TICKS_PER_SEC)
+				* 1000));
+		}
+#else
 		pr_info("[name:spm&][SPM] Suspended for %d.%03d seconds",
 			PCM_TICK_TO_SEC(wakesrc->timer_out),
 			PCM_TICK_TO_SEC((wakesrc->timer_out %
 				PCM_32K_TICKS_PER_SEC)
 			* 1000));
-
+#endif
 		/* get suspend abort reason */
 		abort = lpm_smc_cpu_pm_lp(SUSPEND_ABORT_REASON, MT_LPM_SMC_ACT_GET, 0, 0);
 		if (abort)

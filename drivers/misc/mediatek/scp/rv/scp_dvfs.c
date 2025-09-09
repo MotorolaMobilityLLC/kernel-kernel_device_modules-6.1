@@ -51,6 +51,10 @@
 #include "scp_dvfs.h"
 #include "scp.h"
 
+#ifdef CONFIG_MMI_LPM_DBG
+#include <linux/mmi_lpm_dbg.h>
+#endif
+
 #ifdef pr_fmt
 #undef pr_fmt
 #endif
@@ -2335,8 +2339,15 @@ static int mt_scp_dump_sleep_count(void)
 
 	/* if no enable core1 */
 	if (!is_core_online(SCP_CORE_1)) {
+#ifdef CONFIG_MMI_LPM_DBG
+		/* record scp sleep count */
+		mmi_lpm_dbg_notify(SLEEP_TIME_TYPE_SCP, scp_ipi_ackdata0);
+		pr_notice("[SCP] [%s] mmi_lpm - scp_sleep_cnt_0 = %d\n",
+			__func__, scp_ipi_ackdata0);
+#else
 		pr_notice("[SCP] [%s:%d] - scp_sleep_cnt_0 = %d\n",
 			__func__, __LINE__, scp_ipi_ackdata0);
+#endif
 		goto FINISH;
 	}
 

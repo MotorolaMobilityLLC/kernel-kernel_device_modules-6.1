@@ -31,6 +31,24 @@
 #include <lpm_sys_res.h>
 #endif
 
+#ifdef CONFIG_MMI_LPM_DBG
+#include <linux/mmi_lpm_dbg.h>
+
+RAW_NOTIFIER_HEAD(subsystem_sleep_state);
+
+int mmi_lpm_dbg_register_notifier(struct notifier_block *nb)
+{
+	return raw_notifier_chain_register(&subsystem_sleep_state, nb);
+}
+EXPORT_SYMBOL(mmi_lpm_dbg_register_notifier);
+
+int mmi_lpm_dbg_notify(int type, unsigned int sleep_time)
+{
+	return raw_notifier_call_chain(&subsystem_sleep_state, type, &sleep_time);
+}
+EXPORT_SYMBOL(mmi_lpm_dbg_notify);
+#endif
+
 #define plat_mmio_read(offset)	__raw_readl(lpm_spm_base + offset)
 
 #define LPM_LOG_DEFAULT_MS		5000
@@ -704,23 +722,40 @@ void log_md_sleep_info(void)
 #define LOG_BUF_SIZE	256
 	char log_buf[LOG_BUF_SIZE] = { 0 };
 	int log_size = 0;
+#ifdef CONFIG_MMI_LPM_DBG
+	unsigned int sleep_time = 0;
+#endif
 
 	if (!is_md_sleep_info_valid(&before_md_sleep_status)
 		|| !is_md_sleep_info_valid(&after_md_sleep_status)) {
 		pr_info("[name:spm&][SPM] MD sleep info. is not valid");
+#ifdef CONFIG_MMI_LPM_DBG
+		/* regard as abnormal md sleep, set sleep time as "0" */
+		mmi_lpm_dbg_notify(SLEEP_TIME_TYPE_MD, sleep_time);
+#endif
 		return;
 	}
 
 	if (GET_RECORD_CNT1(after_md_sleep_status.guard_sleep_cnt1)
 		== GET_RECORD_CNT1(before_md_sleep_status.guard_sleep_cnt1)) {
 		pr_info("[name:spm&][SPM] MD sleep info. is not updated");
+#ifdef CONFIG_MMI_LPM_DBG
+		/* regard as abnormal md sleep, set sleep time as "0" */
+		mmi_lpm_dbg_notify(SLEEP_TIME_TYPE_MD, sleep_time);
+#endif
 		return;
 	}
 
 	if (after_md_sleep_status.sleep_time >= before_md_sleep_status.sleep_time) {
+#ifdef CONFIG_MMI_LPM_DBG
+		sleep_time = (after_md_sleep_status.sleep_time - before_md_sleep_status.sleep_time) / 32000;
+		mmi_lpm_dbg_notify(SLEEP_TIME_TYPE_MD, sleep_time);
+		pr_info("[name:spm&][SPM] mmi_lpm md_slp_duration = %llu (32k) %d\n",
+			after_md_sleep_status.sleep_time - before_md_sleep_status.sleep_time, sleep_time);
+#else
 		pr_info("[name:spm&][SPM] md_slp_duration = %llu (32k)\n",
 			after_md_sleep_status.sleep_time - before_md_sleep_status.sleep_time);
-
+#endif
 		log_size += scnprintf(log_buf + log_size,
 		LOG_BUF_SIZE - log_size, "[name:spm&][SPM] ");
 		log_size += scnprintf(log_buf + log_size,
