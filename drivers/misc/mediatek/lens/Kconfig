@@ -382,3 +382,7 @@ config FUJI_RW_CAMERA_DW9800SAF
         help
           FUJI RW camera DW9800S AF power off delay
 
+config CONFIG_MOTO_VOLCANO_AK7377AAF
+        bool "For VOLCANO RM camera AK7377 AF power off delay"
+        help
+          VOLCANO  RM camera AK7377 AF power off delay
