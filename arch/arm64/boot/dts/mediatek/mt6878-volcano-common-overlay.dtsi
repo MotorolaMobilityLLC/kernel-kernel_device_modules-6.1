@@ -17,7 +17,7 @@
 #include "mediatek/aito-charger.dtsi"
 #include "mediatek/aito-fps.dtsi"
 #include "mediatek/aito-ntc.dtsi"
-#include "mediatek/aito-display.dtsi"
+#include "mediatek/volcano-display.dtsi"
 #include "mediatek/aito-touch.dtsi"
 
 &pio {
