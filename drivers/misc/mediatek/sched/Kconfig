@@ -174,3 +174,12 @@ config MEMLAT_MON
 	  This config is for memory latency monitoring.
 	  If you are not sure about whether to enable it or not,
 	  please set n.
+
+config MOTO_STAT
+       tristate "Enable moto stat"
+       depends on MTK_SCHEDULER
+       default n
+       help
+         This option enables the moto_stat driver, which collects detailed
+         statistics on kernel subsystems for performance analysis.
+
