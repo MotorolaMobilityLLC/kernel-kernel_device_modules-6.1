@@ -367,6 +367,13 @@ static int mtk_vcodec_enc_probe(struct platform_device *pdev)
 	}
 	mtk_v4l2_debug(0, "hw ipm: %d", dev->venc_hw_ipm);
 
+	ret = of_property_read_u32(pdev->dev.of_node, "venc-core-count", &dev->hw_max_count);
+	if (ret != 0 || dev->hw_max_count > MTK_VENC_HW_NUM) {
+		mtk_v4l2_debug(0, "default use 2 core");
+		dev->hw_max_count = 2;
+	}
+	mtk_v4l2_debug(0, "hw ipm: %d, core count %d", dev->venc_hw_ipm, dev->hw_max_count);
+
 	ret = mtk_vcodec_init_enc_pm(dev);
 	if (ret < 0) {
 		dev_info(&pdev->dev, "Failed to get mt vcodec clock source!");
