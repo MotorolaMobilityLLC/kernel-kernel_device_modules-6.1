@@ -19,6 +19,7 @@
 #include "mediatek/aito-ntc.dtsi"
 #include "mediatek/volcano-display.dtsi"
 #include "mediatek/aito-touch.dtsi"
+#include "mediatek/merlin-charger.dtsi"
 
 &pio {
 	gpio1_input_pull_up: gpio1_input_pull_up {
