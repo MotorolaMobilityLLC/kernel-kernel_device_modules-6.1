@@ -8858,6 +8858,7 @@
 			compatible = "mediatek,mt6989-vcodec-enc";
 			mediatek,platform = "platform:mt6989";
 			mediatek,ipm = <2>;
+			venc-core-count = <3>;
 			reg = <0 0x17020000 0 0x6000>,
 				<0 0x17820000 0 0x6000>,
 				<0 0x17c20000 0 0x6000>;

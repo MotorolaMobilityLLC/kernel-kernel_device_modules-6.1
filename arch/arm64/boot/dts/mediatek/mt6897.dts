@@ -10718,6 +10718,7 @@
 			compatible = "mediatek,mt6897-vcodec-enc";
 			mediatek,platform = "platform:mt6897";
 			mediatek,ipm = <2>;
+			venc-core-count = <2>;
 			reg = <0 0x17020000 0 0x6000>,
 				<0 0x17820000 0 0x6000>;
 			reg-names = "VENC_SYS",
