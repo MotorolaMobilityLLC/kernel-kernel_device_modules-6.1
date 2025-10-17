@@ -12,7 +12,7 @@
 
 #include "mediatek/mt6878-moto-common-overlay-single-panel.dtsi"
 
-#include "mediatek/cust_oulu_camera_v4l2.dtsi"
+#include "mediatek/cust_masera_camera_v4l2.dtsi"
 #include "mediatek/oulu-charger.dtsi"
 #include "mediatek/oulu-fps.dtsi"
 #include "mediatek/oulu-ntc.dtsi"

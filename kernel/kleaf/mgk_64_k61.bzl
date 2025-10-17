@@ -1300,6 +1300,10 @@ def get_overlay_modules_list():
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-regulator.ko")
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
 
+    if "masera" in DEFCONFIG_OVERLAYS:
+        mgk_64_k61_device_modules.append("drivers/regulator/aw37004-regulator.ko")
+        mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
+
     if "fpga.config" in DEFCONFIG_OVERLAYS:
         mgk_64_k61_kleaf_modules.remove("//vendor/mediatek/kernel_modules/fpsgo_cus:fpsgo_cus")
         mgk_64_k61_kleaf_modules.remove("//vendor/mediatek/kernel_modules/fpsgo_int:fpsgo_int")
