@@ -16,8 +16,8 @@
 #include "mediatek/oulu-charger.dtsi"
 #include "mediatek/oulu-fps.dtsi"
 #include "mediatek/oulu-ntc.dtsi"
-#include "mediatek/oulu-display.dtsi"
-#include "mediatek/oulu-touch.dtsi"
+#include "mediatek/masera-display.dtsi"
+#include "mediatek/masera-touch.dtsi"
 #include "mediatek/oulu-google-key.dtsi"
 
 &pio {

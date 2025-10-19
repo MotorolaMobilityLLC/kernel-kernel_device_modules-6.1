@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Copyright (C) 2020 MediaTek Inc.
+ */
+
+/* TOUCH start */
+&spi3 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default", "gt9896s_int_active",
+		"gt9896s_reset_active", "gt9896s_int_suspend",
+		"gt9896s_reset_suspend", "gt9896s_spi_mode";
+	pinctrl-0 = <&ctp_gt9896s_pins_default>;
+	pinctrl-1 = <&ctp_gt9896s_int_active>;
+	pinctrl-2 = <&ctp_gt9896s_reset_active>;
+	pinctrl-3 = <&ctp_gt9896s_int_suspend>;
+	pinctrl-4 = <&ctp_gt9896s_reset_suspend>;
+	pinctrl-5 = <&ctp_gt9896s_spi_mode>;
+
+	focaltech@0{
+		status = "okay";
+		compatible = "focaltech,fts";
+		reg = <0x0>;
+		mmi,status = "/chosen","mmi,panel_name","contains","tm_ili97680a";
+		focaltech,panel-supplier = "tm";
+		spi-max-frequency = <9600000>;
+		focaltech,vdd-gpio = <&pio 184 0x0>;
+		focaltech,reset-gpio = <&pio 152 0x0>;
+		focaltech,irq-gpio = <&pio 7 0x2008>;
+		vcc_i2c-supply = <&mt6369_vtp>;
+		//vcc_i2c-supply = <&L13A>;
+		focaltech,max-touch-number = <10>;
+		focaltech,display-coords =  <0 0 19456 42240>;
+		focaltech,edge-ctrl;
+		focaltech,interpolation-ctrl;
+		focaltech,sample-ctrl;
+
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+		pinctrl-0 = <&ctp_gt9896s_int_active &ctp_gt9896s_reset_active>;
+		pinctrl-1 = <&ctp_gt9896s_int_suspend &ctp_gt9896s_reset_suspend>;
+		mmi,usb-charger-detection;
+		mmi,enable-gestures;
+		mmi,supported_gesture_type = <0x07>;
+		mmi,resolution_boost = <16>;
+		mtk-charger = <&mt6375_chg>;
+	};
+};
+
+&spi4 {
+	status = "disabled";
+};
+
+&odm {
+	mmi_stow: mmi_stow {
+		compatible = "moto,mmi_stow";
+		pinctrl-names = "default";
+		pinctrl-0 = <&ctp_gt9896s_stow_gpio>;
+		mmi,stow-gpio = <&pio 4 0x0>;
+	};
+};
+
+&pio {
+	ctp_gt9896s_pins_default: pins_default {
+	};
+	ctp_gt9896s_int_active: int1_active {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO7__FUNC_GPIO7>;
+			input-enable;
+		};
+	};
+	ctp_gt9896s_reset_active: reset1_active {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			output-high;
+		};
+	};
+	ctp_gt9896s_int_suspend: int1_suspend {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO7__FUNC_GPIO7>;
+			output-low;
+		};
+	};
+	ctp_gt9896s_reset_suspend: reset1_suspend {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			output-low;
+		};
+	};
+	ctp_gt9896s_stow_gpio: stow_gpio_active {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO4__FUNC_GPIO4>;
+			drive-strength = <2>;
+		};
+	};
+	ctp_gt9896s_spi_mode: spimode-default {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO68__FUNC_SPI3_CLK>,
+				<PINMUX_GPIO69__FUNC_SPI3_CSB>,
+				<PINMUX_GPIO70__FUNC_SPI3_MO>,
+				<PINMUX_GPIO71__FUNC_SPI3_MI>;
+			drive-strength = <2>;
+		};
+	};
+
+
+};
+/* TOUCH end */
