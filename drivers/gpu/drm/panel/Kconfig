@@ -851,3 +851,14 @@ config DRM_PANEL_CSOT_FT3683G_636_FHDP_DPHY_CMD_FUJI
 	  resolution and uses 24-bits RGB per pixel. It provides a
 	  MIPI DSI interface to host.
 
+config DRM_PANEL_TM_ILI97680A_632_1216x2640_DPHY_CMD_120HZ
+	tristate "TM ILI97680A cmd panel"
+	depends on OF
+	depends on DRM_MIPI_DSI
+	depends on BACKLIGHT_CLASS_DEVICE
+	help
+	  Say Y here if you want to enable support for ILI97680A
+	  DPHY vdo mode Full HD Plus 120HZ panel. The panel has a high
+	  resolution and uses 30-bits RGB per pixel. It provides a
+	  MIPI DSI interface to host.
+
