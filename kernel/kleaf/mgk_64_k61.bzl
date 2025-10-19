@@ -1301,8 +1301,47 @@ def get_overlay_modules_list():
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
 
     if "masera" in DEFCONFIG_OVERLAYS:
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/nfc/nxpI2C:nxp_i2c")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/mmi_gauge_class:mmi_gauge_class")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/smart_battery:smart_battery")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/sensors:sensors_class")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/sc8541d:sc8541d_charger")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/nu2115_mmi:nu2115_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/mmi_pephv:mmi_pephv")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/touchscreen/goodix_berlin_u_mmi:goodix_brl_u_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/touchscreen/touchscreen_u_mmi:touchscreen_u_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/touchscreen/focaltech_touch_v3_u_mmi:focaltech_touch_v3_u_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/misc/goodix_fod_mmi_u:goodix_fod_mmi_u")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/misc/mmi_stow:mmi_stow")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/input/misc/anc_fps_mmi:anc_fps_mmi")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/moto_netopt/skb_latency:skb_latency")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/mmi_wireless_class:mmi_wireless_class")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/moto_wlc2:moto_wlc2_alg")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/sc9624:sc9624")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/bk_log:bk_log")
+
+        mgk_64_k61_device_modules.append("drivers/regulator/sgm62110-regulator.ko")
+        mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-dummy-vdo-60hz.ko")
+        mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-dummy-cmd-60hz.ko")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/lens/ois/mot_dw9784/mot_dw9784.ko")
+        mgk_64_k61_device_modules.append("drivers/power/supply/moto_chg_tcmd.ko")
+        mgk_64_k61_device_modules.append("drivers/regulator/hl7603-regulator.ko")
+
+        #new product
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/misc/awinic/aw86927:aw86927")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/misc/sx937x:sx937x_sar")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/qpnp_adaptive_charge:qpnp_adaptive_charge")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/nfg1000_fg_mmi:nfg1000_fg_mmi")
+
+        mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-tm-ili97680a-632-1216x2640-dphy-cmd-120hz.ko")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/flashlight/v4l2/sgm37864.ko")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/lens/ois/mot_tele_dw9784/mot_tele_dw9784.ko")
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-regulator.ko")
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
+        #audio
+        mgk_64_k61_device_modules.remove("sound/soc/codecs/tfa98xx/snd-soc-tfa98xx.ko")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/typec/mux/fsa4480-i2c.ko")
+        mgk_64_k61_device_modules.append("sound/soc/codecs/aw882xx/snd-soc-aw882xx.ko")
 
     if "fpga.config" in DEFCONFIG_OVERLAYS:
         mgk_64_k61_kleaf_modules.remove("//vendor/mediatek/kernel_modules/fpsgo_cus:fpsgo_cus")
