@@ -1,0 +1,469 @@
+/*
+ * Copyright (c) 2021 MediaTek Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+#include <dt-bindings/iio/adc/mediatek,mt6375_auxadc.h>
+#include <dt-bindings/iio/adc/mediatek,mt6375_adc.h>
+#include <dt-bindings/iio/mt635x-auxadc.h>
+
+&pio {
+	sc8586_int_default_master: sc8586_int_default_master {
+		pinmux = <PINMUX_GPIO12__FUNC_GPIO12>;
+		slew-rate= <0>;
+		input-enable;
+		bias-pull-up;
+	};
+
+	wls_int_default: wls_int_default {
+		wls_int {
+			pinmux = <PINMUX_GPIO34__FUNC_GPIO34>;
+			input-enable;
+			//bias-pull-up;
+		};
+		wls_det_int {
+			pinmux = <PINMUX_GPIO36__FUNC_GPIO36>;
+			input-enable;
+			//bias-disable;
+		};
+		wls_mode_select {
+			pinmux = <PINMUX_GPIO81__FUNC_GPIO81>;
+			output-low;
+		};
+		wls_mc_det {
+			pinmux = <PINMUX_GPIO52__FUNC_GPIO52>;
+			output-low;
+		};
+	};
+
+	mmi_control_wls_default: mmi_control_wls_default {
+		wls_control {
+			pinmux = <PINMUX_GPIO79__FUNC_GPIO79>;
+			output-low;
+		};
+	};
+};
+
+&mtk_gauge {
+	status = "disabled";
+};
+
+
+&mt6375_typec {
+       tcpc,en_wd;
+       mmi_cid_int = <&pio 30 0x0>;
+       mmi,support_CID;
+};
+
+&mt6375_chg {
+	ircmp-r = <0>;
+	ircmp-v = <0>;
+};
+
+&lk_charger {
+	/* charging current */
+	usb-charger-current = <500000>;
+	ac-charger-current = <1000000>;
+	ac-charger-input-current = <2000000>;
+	non-std-ac-charger-current = <1000000>;
+	charging_host_input_current = <1000000>;
+	charging-host-charger-current = <1000000>;
+	pre_charge_current = <400>;
+
+	temp-t4-threshold = <60>;
+	boot-battery-voltage = <3400000>;
+	boot-battery-voltage-max = <3400000>;
+	/*boot battery voltage when using AC charger*/
+	ac_charger_boot_battery_voltage = <3300000>;
+};
+
+/*
+&mtk_ctd {
+	bootmode = <&chosen>;
+};
+*/
+
+&charger {
+	gauge = <&smart_battery>;
+	battery-cv = <4500000>;
+	max-charger-voltage = <14500000>;
+	ac-charger-current = <3000000>;
+	usb-charger-current = <500000>;
+	ac-charger-input-current = <2000000>;
+	charging-host-charger-current = <1000000>;
+
+	/*pe5 && pdc && wlc*/
+	fast_charging_indicator = <0x8014>;
+	/*swchg + 1 CP*/
+	charger_configuration= <3>;
+
+	wireless_factory_max_current = <3000000>;
+	wireless_factory_max_input_current = <600000>;
+
+	disable-aicl;
+
+	enable-pdtest-mode = <1>;
+
+	mmi,enable-mux;
+	mmi,typec-mos-only;
+
+	mmi,enable-ifc;
+
+	// mmi,mux_wls_switch_en = <&pio 99 0x0>;
+	// mmi,mux_switch_enn_en = <&pio 32 0x0>;
+
+	/* dynamic mivr */
+	enable-dynamic-mivr;
+
+	/*mmi config*/
+	mmi,typec-rp-max-current = <2000000>;
+
+	mmi,enable-charging-limit;
+	mmi,upper-limit-capacity = <65>;
+	mmi,lower-limit-capacity = <60>;
+	mmi,min-cp-therm-current-ua = <1600000>;
+
+	mmi,pd-pmax-mw = <60000>;
+	mmi,pd_vbus_low_bound = <5000000>;
+	mmi,pd_vbus_upper_bound = <9000000>;
+	
+	mmi,fast-update-uevent;
+
+	mmi,mmi-temp-zones = <0 4200 1020 0>,
+				<10 4250 5100 2550>,
+				<15 0 5100 5100>,
+				<45 4250 12000 10000>,
+				<45 4300 10000 8000>,
+				<45 4400 8000 6000>,
+				<45 4500 6000 5100>,
+				<60 4200 5100 0>;
+	mmi,mmi-ffc-zones = <0 4200 255>,
+				<10 4500 255>,
+				<15 4500 255>,
+				<25 4530 930>,
+				<35 4530 1018>,
+				<45 4530 1389>,
+				<60 4200 255>;
+	mmi,mmi-normal-zones = <0 4200 255>,
+				<10 4500 255>,
+				<15 4500 255>,
+				<25 4500 255>,
+				<35 4500 255>,
+				<45 4500 510>,
+				<60 4200 255>;
+};
+
+/*
+&mt6375_chg {
+	mmi,mux_otg_switch_en = <&pio 99 0x0>;
+};
+*/
+&moto_chg_tcmd {
+	compatible = "mmi,moto-chg-tcmd";
+	status = "okay";
+
+	mmi,ntc_table = <1>;
+	mmi,ntc_v_ref = <1800000>;
+	mmi,ntc_r_pull = <100000>;
+
+	mmi,batid_v_ref = <1800000>;
+	mmi,batid_r_pull = <100000>;
+
+	mmi,adc-channel-cpu = <0>;
+	mmi,adc-channel-charger = <2>;
+	mmi,adc-channel-pa = <1>;
+	mmi,adc-channel-batid = <3>;
+	mmi,adc-channel-vbat = <100>;
+};
+
+&smart_battery {
+	status = "okay";
+	compatible = "mmi,smart-battery";
+	mmi,ui_full_soc = <97>;
+};
+
+&i2c5 {
+	mediatek,fifo-use-polling;
+};
+
+&i2c9 {
+	clock-frequency = <400000>;
+	status = "okay";
+
+	NFG1000: NFG1000@55 {
+		compatible = "HXZY,nfg1000";
+		reg = <0x55>;
+
+		io-channels = <&mt6375_auxadc MT6375_AUXADC_BATON>,
+		              <&mt6375_auxadc MT6375_AUXADC_VREF>;
+		io-channel-names = "bat_temp", "vref";
+
+		uirbat_pull_up_r_full = <24000>;/*24k*/
+
+		latest_fw_version = [01 02 08 52 32];
+		mmi,batt-ids-map = "ATLRM52NVT","03",
+				   "COSRM52COS","02";
+		nfg,support_ifc;
+	};
+
+        sc8586@67{
+        	compatible = "sc,sc8586-standalone";
+        	reg = <0x67>;
+        	sc8586,intr_gpio = <&pio 12 0x0>;
+        	charger_name = "primary_dvchg";
+        	charger_name_v4_19 = "primary_divider_chg";
+        	
+        	pinctrl-names = "default";
+		pinctrl-0 = <&sc8586_int_default_master>;
+
+        	sc,sc8586,vbat-ovp-dis = <0>;
+        	sc,sc8586,vbat-ovp = <64>; /*3800 + val * 12.5*/
+        	sc,sc8586,ibat-ocp-dis = <0>;
+        	sc,sc8586,ibat-ocp  = <74>; /*val * 180*/
+        	sc,sc8586,vusb-ovp-dis = <0>;
+        	sc,sc8586,vusb-ovp = <13>; /*11000 + val * 1000 val=15:6500*/
+        	sc,sc8586,vbus-ovp-dis = <1>;
+        	sc,sc8586,vbus-ovp = <9>; /*3750 * mode + val * 200 * mode mode:4 3 2 1*/
+        	sc,sc8586,vout-ovp-dis = <0>;
+        	sc,sc8586,vout-ovp = <2>; /*0:4800 1:5000 2:5200 3:5600*/
+        	sc,sc8586,ibus-ocp-dis = <0>;
+        	sc,sc8586,ibus-ocp  = <44>; /*val * 75*/
+        	sc,sc8586,ibus-ucp-fall-dis = <1>;
+        	sc,sc8586,ibus-ucp-fall  = <2>; /*0:8us 1:4ms 2:32ms 3:512ms*/
+        	sc,sc8586,pmid2out-ovp-dis = <1>;
+        	sc,sc8586,pmid2out-ovp = <7>;
+        	sc,sc8586,pmid2out-uvp-dis = <1>;
+        	sc,sc8586,pmid2out-uvp = <7>;
+        	sc,sc8586,fsw-set = <20>; /*200khz + val * 50*/
+        	sc,sc8586,ss-timeout = <5>; /*3:320ms 4:1280ms 5:5120ms 6:20.48s 7:81.92s*/
+        	sc,sc8586,wd-timeout = <0>; /*0:disable 1:0.2s 2:0.5s 3:1s 4:5s 5:30s*/
+        	sc,sc8586,ibat-sns-r = <0>; /*0:1mho 1:2mho*/
+        	sc,sc8586,mode = <0>; /*0:4->1 1:3->1 2:2->1 3:1->1 4:1<-4 5:1<-3 6:1<-2 7:1<-1*/
+        	sc,sc8586,tshut-dis = <1>;
+        	sc,sc8686,vbat2-adc-en = <0>;
+        	sc,sc8586,scp-block-en = <1>;
+        	sc,sc8586,dpdm-block-en = <1>;
+        };
+
+	sc_wls_charger@60 {
+		compatible = "sc9624-wls-chg";
+		reg = <0x60>;
+		wireless-fw-name = "sc9624.bin";
+		wls-int = <&pio 34 0x0>;
+		wls-det-int = <&pio 36 0x0>;
+		wls-mode-select = <&pio 81 0x0>;
+		wls-mc-det = <&pio 52 0x0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&wls_int_default>;
+		status = "okay";
+	};
+};
+
+&moto_wlc {
+	compatible = "moto,charger,wlc";
+	gauge = <&smart_battery>;
+	bootmode = <&chosen>;
+	chip-id = <0x9624>;
+	min-charger-voltage = <4600000>;
+	wlc-max-charger-current = <3150000>;
+	wlc-max-input-current = <1150000>;
+	enable-stop-epp = <1>;
+	enable-rx-offset-detect = <1>;
+	/*stop rx offset detect battery soc*/
+	rod-stop-battery-soc = <90>;
+	mmi,wls-control-en = <&pio 79 0x0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&mmi_control_wls_default>;
+	#cooling-cells = <2>;
+	mmi,wlc-rx-mitigation = <(-1) 2500000 2000000 1800000 1500000
+							1200000 1000000 500000>;
+};
+
+&pdc {
+	compatible = "mediatek,charger,pd";
+	gauge = <&smart_battery>;
+
+	min-charger-voltage = <4600000>;
+	pd-vbus-low-bound = <5000000>;
+	pd-vbus-upper-bound = <9000000>;
+	vsys-watt = <5000000>;
+	ibus-err = <14>;
+
+	pd-stop-battery-soc = <80>;
+
+	/* single charger */
+	sc-input-current = <3000000>;
+	sc-charger-current = <3000000>;
+
+	/* dual charger in series*/
+	dcs-input-current = <3200000>;
+	dcs-chg1-charger-current = <1500000>;
+	dcs-chg2-charger-current = <1500000>;
+
+	/* dual charger */
+	dual-polling-ieoc = <450000>;
+	slave-mivr-diff = <100000>;
+	vbat-threshold = <4150>;
+};
+
+&pe {
+	status = "disabled";
+	gauge = <&smart_battery>;
+};
+
+&pe45 {
+	status = "disabled";
+	gauge = <&smart_battery>;
+};
+
+&pe5p {
+	status = "disabled";
+	gauge = <&smart_battery>;
+};
+
+&hvbp {
+	status = "disabled";
+	gauge = <&smart_battery>;
+};
+
+&pe2 {
+	status = "disabled";
+	compatible = "mediatek,charger,pe2";
+	gauge = <&smart_battery>;
+
+	/* PE 2.0 */
+	pe20-ichg-level-threshold = <1000000>; /* uA */
+	ta-start-battery-soc = <0>;
+	ta-stop-battery-soc = <85>;
+	min-charger-voltage = <4600000>;
+
+	/* cable measurement impedance */
+	cable-imp-threshold = <699>;
+	vbat-cable-imp-threshold = <3900000>; /* uV */
+
+	/* single charger */
+	sc-input-current = <3000000>;
+	sc-charger-current = <3000000>;
+
+	/* dual charger in series*/
+	dcs-input-current = <3200000>;
+	dcs-chg1-charger-current = <1500000>;
+	dcs-chg2-charger-current = <1500000>;
+
+	dual-polling-ieoc = <450000>;
+	slave-mivr-diff = <100000>;
+	vbat-threshold = <4150>;
+};
+
+&pe5 {
+	compatible = "mediatek,charger,pe5";
+	gauge = <&smart_battery>;
+	polling-interval = <10000>;
+	vbat-cv = <4530>;
+	start-soc-min = <0>;
+	start-soc-max = <90>;
+	idvchg-term = <500>;
+	idvchg-step = <50>;
+	ita-level = <3000 2000 1500 1000>;
+	rcable-level = <230 260 300 480>;
+	ita-level-dual = <6200 3000 2000 1500>;
+	rcable-level-dual = <180 230 260 300>;
+	idvchg-ss-init = <1000>;
+	idvchg-ss-step = <250>;
+	idvchg-ss-step1 = <100>;
+	idvchg-ss-step2 = <50>;
+	idvchg-ss-step1-vbat = <4000>;
+	idvchg-ss-step2-vbat = <4200>;
+	ta-blanking = <400>;
+	swchg-aicr = <0>;
+	swchg-ichg = <1200>;
+	swchg-aicr-ss-init = <400>;
+	swchg-aicr-ss-step = <200>;
+	swchg-off-vbat = <4250>;
+	force-ta-cv-vbat = <4250>;
+	chg-time-max = <10800>;
+	tta-level-def = <0 0 0 0 25 50 60 70 80>;
+	tta-curlmt = <0 0 0 0 0 0 0 0 0>;
+	tta-recovery-area = <3>;
+	tbat-level-def = <0 0 0 5 25 40 43 46 50>;
+	tbat-curlmt = <0 0 0 0 0 0 0 0 0>;
+	tbat-recovery-area = <3>;
+	tdvchg-level-def = <0 0 0 5 25 55 60 65 70>;
+	tdvchg-curlmt = <0 0 0 0 0 0 0 0 0>;
+	tdvchg-recovery-area = <3>;
+	tswchg-level-def = <0 0 0 5 25 65 70 75 80>;
+	tswchg-curlmt = <0 0 0 0 0 0 0 0 0>;
+	tswchg-recovery-area = <3>;
+	ifod-threshold = <200>;
+	rsw-min = <20>;
+	ircmp-rbat = <40>;
+	ircmp-vclamp = <0>;
+	vta-cap-min = <6800>;
+	vta-cap-max = <20000>;
+	ita-cap-min = <1000>;
+	support-ta = "pca_ta_pps", "pd_adapter";
+	allow_not_check_ta_status;
+	vbat-threshold = <4150>;
+	min-charger-voltage = <4600000>;
+	mmi_therm_cur_thres = <1000>;
+	mmi_therm_vol_thres = <80>;
+	mmi_therm_step = <3>;
+	mmi_max_ibat = <12000>;
+	mmi_max_hrst_cnt = <1>;
+};
+
+&mt6375_typec {
+	pd-data {
+		pd,source-cap-ext = /bits/ 8 <0xcf 0x29 0x75 0x63
+					      0x00 0x00 0x00 0x00
+					      0x00 0x00 0x00 0x00
+					      0x00 0x00 0x00 0x00
+					      0x00 0x00 0x00 0x00
+					      0x00 0x00 0x01 0x04
+					      0x00>;
+		pd,sink-cap-ext = /bits/ 8 <0xcf 0x29 0x75 0x63
+					    0x00 0x00 0x00 0x00
+					    0x00 0x00 0x01 0x00
+					    0x00 0x00 0x00 0x00
+					    0x01 0x0b 0x01 0x0a
+					    0x1b 0x00 0x00 0x00>;
+		/* 5V, 900ma */
+		pd,source-pdo-data = <0x0001905a>;
+		/*5V, 3A 9V, 3A*/
+		pd,sink-pdo-size = <2>;
+		pd,sink-pdo-data = <0x0001912c 0x0002d12c> ;
+		/* No DP, host + device */
+		pd,id-vdo-data = <0xd14029cf 0x0 0x63750000
+				0x61000000 0x0 0x41000000>;
+	};
+
+	dpm-caps {
+		attempt-discover-id;
+		attempt-discover-svids;
+	};
+};
+
+
+&charger_cooler {
+	mmi,thermal-mitigation = <(-1) 9000000 8000000 7000000 6000000
+				5000000 4000000 3500000 3000000 2500000
+				2000000 1500000 1000000 500000 100000>;
+};
+
+&extcon_usb {
+	vbus-current = <1300000>;
+};
+
+&mt6363_dynamic_loading_throttling {
+	status = "okay";
+	bob-check-flag = <0>;
+	uvlo-level = <2400>;
+	vbb-uvlo-level = <2400>;
+};
