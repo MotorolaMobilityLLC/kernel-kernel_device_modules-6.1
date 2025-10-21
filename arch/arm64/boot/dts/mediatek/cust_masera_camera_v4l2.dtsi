@@ -551,7 +551,7 @@
         reg = <0xa>;
         rst-supply = <&cam_iovdd_ldo>;
         vdd-supply = <&cam_rt_oisvdd_ldo>;
-        vin-supply = <&mt6369_vibr>;
+        vin-supply = <&cam_rt_afvdd_ldo>;
         port {
             tele_af: endpoint {
                 remote-endpoint = <&tele_af_endpoint>;
@@ -564,7 +564,7 @@
         reg = <0x2a>;
         rst-supply = <&cam_iovdd_ldo>;
         vdd-supply = <&cam_rt_oisvdd_ldo>;
-        vin-supply = <&mt6369_vibr>;
+        vin-supply = <&cam_rt_afvdd_ldo>;
         port {
             tele_ois: endpoint {
                 remote-endpoint = <&tele_ois_endpoint>;
