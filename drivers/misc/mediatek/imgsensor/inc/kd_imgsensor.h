@@ -695,6 +695,10 @@
 #define MOT_VOLCANO_S5KKDS_SENSOR_ID                      0x484F
 #define SENSOR_DRVNAME_MOT_VOLCANO_S5KKDS_MIPI_RAW        "mot_volcano_s5kkds_mipi_raw"
 
+
+#define MOT_MASERA_IMX917_SENSOR_ID                      0x0917
+#define SENSOR_DRVNAME_MOT_MASERA_IMX917_MIPI_RAW        "mot_masera_imx917_mipi_raw"
+
 #define MOT_MASERA_S5KJNS_UW_SENSOR_ID                   0x38F4
 #define SENSOR_DRVNAME_MOT_MASERA_S5KJNS_UW_MIPI_RAW     "mot_masera_s5kjns_uw_mipi_raw"
 
