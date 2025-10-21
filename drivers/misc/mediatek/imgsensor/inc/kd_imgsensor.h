@@ -701,6 +701,8 @@
 
 #define MOT_MASERA_S5KJNS_UW_SENSOR_ID                   0x38F4
 #define SENSOR_DRVNAME_MOT_MASERA_S5KJNS_UW_MIPI_RAW     "mot_masera_s5kjns_uw_mipi_raw"
+#define MOT_MASERA_S5K3K1_SENSOR_ID                      0x30B4
+#define SENSOR_DRVNAME_MOT_MASERA_S5K3K1_MIPI_RAW        "mot_masera_s5k3k1_mipi_raw"
 
 /*PAS (PixArt Image)*/
 #define SENSOR_DRVNAME_PAS6180_SERIAL_YUV       "pas6180_serial_yuv"
