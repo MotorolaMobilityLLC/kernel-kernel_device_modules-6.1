@@ -26,9 +26,5 @@
 	};
 };
 
-&mt6375_typec {
-	mmi_cid_int = <&pio 78 0x0>;
-};
-
 #include <masera_evb/cust.dtsi>
 /*End of this file, DO NOT ADD ANYTHING HERE*/
