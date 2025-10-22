@@ -15,7 +15,7 @@
 #include "mediatek/cust_masera_camera_v4l2.dtsi"
 #include "mediatek/masera-charger.dtsi"
 #include "mediatek/masera-fps.dtsi"
-#include "mediatek/oulu-ntc.dtsi"
+#include "mediatek/masera-ntc.dtsi"
 #include "mediatek/masera-display.dtsi"
 #include "mediatek/masera-touch.dtsi"
 #include "mediatek/oulu-google-key.dtsi"

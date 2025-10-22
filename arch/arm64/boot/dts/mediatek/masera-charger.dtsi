@@ -60,6 +60,7 @@
        tcpc,en_wd;
        mmi_cid_int = <&pio 30 0x0>;
        mmi,support_CID;
+       mmi,en-moto-typec-otp;
 };
 
 &mt6375_chg {
