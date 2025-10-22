@@ -276,25 +276,27 @@
 		f0_pre = < 1700 >;
 		mode = /bits/ 8 < 5 >;
 
-		aw8693x_f0_cali_percent = /bits/ 8 < 15 >;
-		aw8693x_gain_bypass = /bits/ 8 < 1 >;
-		aw8693x_uvlo_vol_default = /bits/ 8 < 0 >;
-		aw8693x_cont_smart_loop = /bits/ 8 < 0 >;
-		aw8693x_cont_drv1_lvl = /bits/ 8 < 0x7F >;
-		aw8693x_cont_lra_vrms = < 1000 >;
-		aw8693x_cont_drv1_time = /bits/ 8 < 0x04 >;
-		aw8693x_cont_drv2_time = /bits/ 8 < 0x14 >;
-		aw8693x_cont_track_margin = /bits/ 8 < 0x0F >;
-		aw8693x_cont_brk_gain = /bits/ 8 < 0x08 >;
-		aw8693x_cont_brk_time = /bits/ 8 < 0x08 >;
-		aw8693x_duration_time = /bits/ 8 < 20 30 60 >;
-		aw8693x_d2s_gain = /bits/ 8 < 0x04 >;
-		aw8693x_trig_config = /bits/ 8 < 0 0 0 1 0 2 0 0
+		aw8693xs_f0_cali_percent = /bits/ 8 < 10 >;
+		aw8693xs_gain_bypass = /bits/ 8 < 1 >;
+		aw8693xs_uvlo_vol_default = /bits/ 8 < 4 >;
+		aw8693xs_cont_drv1_lvl = /bits/ 8 < 0x7F >;
+		aw8693xs_cont_lra_vrms = < 1000 >;
+		aw8693xs_cont_drv1_time = /bits/ 8 < 0x04 >;
+		aw8693xs_cont_drv2_time = /bits/ 8 < 0x14 >;
+		aw8693xs_cont_track_margin = /bits/ 8 < 0x0F >;
+		aw8693xs_cont_brk_gain = /bits/ 8 < 0x08 >;
+		aw8693xs_cont_brk_time = /bits/ 8 < 0x08 >;
+		aw8693xs_duration_time = /bits/ 8 < 20 30 60 >;
+		aw8693xs_d2s_gain = /bits/ 8 < 0x04 >;
+		aw8693xs_bemf_d2s_gain = /bits/ 8 < 0x04 >;
+		aw8693xs_trig_config = /bits/ 8 < 0 0 0 1 0 2 0 0
 						 0 0 0 1 0 2 0 0
 						 0 0 0 1 0 2 0 0 >;
-		aw8693x_bst_vol_default = < 8500 >;
+		aw8693xs_bst_vol_default = < 8500 >;
+		aw8693xs_is_enabled_track_en;
+		aw8693xs_is_enabled_low_power;
+		aw8693xs_is_enabled_vbat_pro;
 		aw8693x_is_pwm_12k;
-		aw8693x_is_enabled_track_en;
 	};
 	tfa9864_spk: tfa98xx@35 {
 		compatible = "tfa,tfa98xx";
