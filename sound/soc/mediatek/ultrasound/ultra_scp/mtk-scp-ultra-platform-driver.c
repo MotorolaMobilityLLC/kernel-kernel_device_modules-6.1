@@ -94,10 +94,10 @@ static int g_session_id = 0;
 
 struct cali_result_t {
 	char state;
-	char result[24];
+	char result[28];// 4(float) * 7
 };
 struct cali_thres_t {
-    char result[24];
+    char result[28];// 4(float) * 7
 };
 struct cali_result_t g_cali_result;
 struct cali_thres_t g_cali_thres;
@@ -504,7 +504,7 @@ static int mtk_scp_ultra_thres_set(struct snd_kcontrol *kcontrol,
 	pr_info("%s() \n", __func__);
 	ultra_ipi_send(AUDIO_TASK_USND_MSG_ID_THRES,
 		       true,
-		       6,
+		       sizeof(struct cali_thres_t)/sizeof(float),
 		       (int *)&g_cali_thres,
 		       ULTRA_IPI_BYPASS_ACK);
 	return 0;
