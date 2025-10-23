@@ -213,4 +213,10 @@ config SND_SMARTPA_AW882XX
 	depends on I2C
 	help
 	This option enables support for aw882xxseries Smart PA.
+
+config SND_SMARTPA_AW883XX
+	tristate "SoC Audio for awinic aw883xxseries"
+	depends on I2C
+	help
+	This option enables support for aw883xxseries Smart PA.
 endmenu

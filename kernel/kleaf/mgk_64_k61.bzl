@@ -1341,6 +1341,7 @@ def get_overlay_modules_list():
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
         #audio
         mgk_64_k61_device_modules.append("sound/soc/codecs/tfa9864/snd-soc-tfa9864.ko")
+        mgk_64_k61_device_modules.append("sound/soc/codecs/aw883xx/snd-soc-aw883xx.ko")
         mgk_64_k61_device_modules.append("drivers/misc/mediatek/typec/mux/fsa4480-i2c.ko")
         mgk_64_k61_device_modules.remove("sound/soc/codecs/tfa98xx/snd-soc-tfa98xx.ko")
 

@@ -320,7 +320,18 @@
 		irq-gpio=<&pio 17 0>;
 		status = "okay";
 	};
-
+	aw883xx_smartpa: aw883xx_smartpa@37 {
+		compatible = "awinic,aw883xx_smartpa";
+		#sound-dai-cells = <0>;
+		reg = <0x37>;
+		reset-gpio = <&pio 37 0>;
+		irq-gpio = <&pio 38 0>;
+		sync-load = <1>;
+		sound-channel = <2>;
+		re-min = <1000>;
+		re-max= <40000>;
+		status = "okay";
+	};
 	fsa4480: fsa4480@42 {
 		compatible = "fsa,fsa4480-i2c";
 		reg = <0x42>;
@@ -331,7 +342,7 @@
 &sound {
 	mediatek,spk-i2s = <25 24>;
 	mediatek,speaker-codec {
-		sound-dai = <&tfa9864_spk &tfa9864_rcv>;
+		sound-dai = <&tfa9864_spk &tfa9864_rcv &aw883xx_smartpa>;
 	};
 };
 
