@@ -358,7 +358,7 @@
     camera-af-main@a {
         compatible = "mediatek,main_vcm";
         reg = <0x0a>;
-        vin-supply = <&mt6369_vtp>;
+        vin-supply = <&cam_rm_afvdd_ldo>;
         port {
             main_af: endpoint {
                 remote-endpoint = <&main_af_endpoint>;
