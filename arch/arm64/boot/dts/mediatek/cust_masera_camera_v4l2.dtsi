@@ -674,3 +674,35 @@
     };
 
 };
+
+&i2c3 {
+	aw36518:aw36518@63 {
+		compatible = "mediatek,aw36518";
+		reg = <0x63>;
+		#cooling-cells = <2>;
+		status = "okay";
+		flash@0{
+			reg = <0>;
+			type = <0>;
+			ct = <0>;
+			part = <0>;
+			port@0 {
+				fl_core_0: endpoint {
+					remote-endpoint = <&flashlight_0>;
+				};
+			};
+		};
+	};
+};
+
+
+&mtk_composite_v4l2_1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	port@0 {
+		reg = <0>;
+		flashlight_0: endpoint {
+			remote-endpoint = <&fl_core_0>;
+		};
+	};
+};

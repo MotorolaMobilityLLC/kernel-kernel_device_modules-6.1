@@ -1335,7 +1335,7 @@ def get_overlay_modules_list():
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/nfg1000_fg_mmi:nfg1000_fg_mmi")
 
         mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-tm-ili97680a-632-1216x2640-dphy-cmd-120hz.ko")
-        mgk_64_k61_device_modules.append("drivers/misc/mediatek/flashlight/v4l2/sgm37864.ko")
+        mgk_64_k61_device_modules.append("drivers/misc/mediatek/flashlight/v4l2/aw36518.ko")
         mgk_64_k61_device_modules.append("drivers/misc/mediatek/lens/ois/mot_tele_dw9784/mot_tele_dw9784.ko")
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-regulator.ko")
         mgk_64_k61_device_modules.append("drivers/regulator/aw37004-2nd-regulator.ko")
