@@ -1,0 +1,26 @@
+/*
+ * Copyright (C) 2025 Motorola Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
+ */
+merlin-atl-1210mah {
+	serialnum = "SB18F01964";
+	fcc_design = <1210>;
+	config_profile_info = [ 2D 00 00 00 00 00 00 00
+				AF C0 C0 C9 BA AF BA 93
+				82 EB CC 98 82 67 53 46
+				3B 32 28 85 53 E5 6F FF
+				CE D5 CE D0 D7 DD DC DE
+				EF DC CC C4 B9 C3 CA C6
+				D1 AD 7E DD FF FF FF 67
+				20 8E 7B 10 00 80 A7 00
+				00 00 64 11 A3 CE 00 00
+				00 00 00 00 00 00 00 C9];
+};

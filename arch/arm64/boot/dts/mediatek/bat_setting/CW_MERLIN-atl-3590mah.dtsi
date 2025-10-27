@@ -1,0 +1,26 @@
+/*
+ * Copyright (C) 2025 Motorola Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
+ */
+merlin-atl-3590mah {
+	serialnum = "SB18F01964";
+	fcc_design = <3590>;
+	config_profile_info = [ 2D 00 00 00 00 00 00 00
+				AC BC BC C5 B2 AB C8 A8
+				97 FF DE A9 90 78 61 50
+				45 3E 31 9C 79 E4 CA E4
+				D1 A2 CE D0 D6 DC DF DD
+				F2 E3 D1 C7 C0 C6 CD CB
+				D4 A6 91 DE FF FF FF 71
+				20 96 7B 10 00 A2 1C 00
+				00 00 64 13 B1 20 00 00
+				00 00 00 00 00 00 00 42];
+};
