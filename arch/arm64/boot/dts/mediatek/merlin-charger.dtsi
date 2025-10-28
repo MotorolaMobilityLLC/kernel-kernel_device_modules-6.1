@@ -12,8 +12,8 @@
  */
 
 &smart_battery {
-	mmi,vbatt-empty-mv = <2900>;
-	mmi,vbatt-empty-cold-mv = <2900>;
+	mmi,vbatt-empty-mv = <2800>;
+	mmi,vbatt-empty-cold-mv = <2800>;
 };
 
 &cw2217_flip {
@@ -121,10 +121,10 @@
 };
 
 &lk_charger {
-	boot-battery-voltage = <3300000>;
-	boot-battery-voltage-max = <3300000>;
+	boot-battery-voltage = <3150000>;
+	boot-battery-voltage-max = <3150000>;
 	/*boot battery voltage when using AC charger*/
-	ac_charger_boot_battery_voltage = <3200000>;
+	ac_charger_boot_battery_voltage = <3050000>;
 };
 
 
