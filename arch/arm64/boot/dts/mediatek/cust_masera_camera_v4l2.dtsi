@@ -349,6 +349,12 @@
             remote-endpoint = <&tele_ois>;
         };
     };
+    port@4 {
+        reg = <4>;
+        front_af_endpoint: endpoint {
+            remote-endpoint = <&front_af>;
+        };
+    };
 };
 
 &i2c8 {
@@ -425,6 +431,17 @@
 &i2c4 {
     status = "okay";
     clock-frequency = <1000000>;
+
+    camera-af-front@c {
+        compatible = "mediatek,sub_vcm";
+        reg = <0x0c>;
+        vin-supply = <&cam_f_afvdd_ldo>;
+        port {
+            front_af: endpoint {
+                remote-endpoint = <&front_af_endpoint>;
+            };
+        };
+    };
 
     mtk_camera_eeprom1:camera-eeprom1@51 {
         compatible = "mediatek,camera_eeprom";
