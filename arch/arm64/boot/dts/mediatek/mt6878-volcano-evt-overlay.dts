@@ -14,8 +14,6 @@
 /plugin/;
 
 #include "mediatek/mt6878-volcano-common-overlay.dtsi"
-#include "mediatek/webb-charger.dtsi"
-
 
 /* Board match root node */
 / {
