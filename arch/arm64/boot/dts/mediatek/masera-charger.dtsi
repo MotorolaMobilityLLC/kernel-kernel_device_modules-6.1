@@ -94,7 +94,8 @@
 &charger {
 	gauge = <&smart_battery>;
 	battery-cv = <4500000>;
-	max-charger-voltage = <14500000>;
+	max-charger-voltage = <22000000>;
+	vbus-sw-ovp-voltage = <22000000>;
 	ac-charger-current = <3000000>;
 	usb-charger-current = <500000>;
 	ac-charger-input-current = <2000000>;
@@ -225,32 +226,32 @@
 		pinctrl-0 = <&sc8586_int_default_master>;
 
         	sc,sc8586,vbat-ovp-dis = <0>;
-        	sc,sc8586,vbat-ovp = <64>; /*3800 + val * 12.5*/
-        	sc,sc8586,ibat-ocp-dis = <0>;
+		sc,sc8586,vbat-ovp = <80>; /*4800mV: 3800 + val * 12.5*/
+		sc,sc8586,ibat-ocp-dis = <1>; /*Not support detect ibat*/
         	sc,sc8586,ibat-ocp  = <74>; /*val * 180*/
         	sc,sc8586,vusb-ovp-dis = <0>;
-        	sc,sc8586,vusb-ovp = <13>; /*11000 + val * 1000 val=15:6500*/
-        	sc,sc8586,vbus-ovp-dis = <1>;
-        	sc,sc8586,vbus-ovp = <9>; /*3750 * mode + val * 200 * mode mode:4 3 2 1*/
-        	sc,sc8586,vout-ovp-dis = <0>;
+		sc,sc8586,vusb-ovp = <11>; /*22V: 11000 + val * 1000 val=15:6500*/
+		sc,sc8586,vbus-ovp-dis = <0>;
+		sc,sc8586,vbus-ovp = <9>; /*22.2V for 4:1/11.1V for 2:1: 3750 * mode + val * 200 * mode mode:4 3 2 1*/
+		sc,sc8586,vout-ovp-dis = <0>;
         	sc,sc8586,vout-ovp = <2>; /*0:4800 1:5000 2:5200 3:5600*/
-        	sc,sc8586,ibus-ocp-dis = <0>;
-        	sc,sc8586,ibus-ocp  = <44>; /*val * 75*/
-        	sc,sc8586,ibus-ucp-fall-dis = <1>;
-        	sc,sc8586,ibus-ucp-fall  = <2>; /*0:8us 1:4ms 2:32ms 3:512ms*/
-        	sc,sc8586,pmid2out-ovp-dis = <1>;
-        	sc,sc8586,pmid2out-ovp = <7>;
-        	sc,sc8586,pmid2out-uvp-dis = <1>;
-        	sc,sc8586,pmid2out-uvp = <7>;
+		sc,sc8586,ibus-ocp-dis = <0>;
+		sc,sc8586,ibus-ocp  = <54>; /*4050mA: val * 75*/
+		sc,sc8586,ibus-ucp-fall-dis = <0>;
+		sc,sc8586,ibus-ucp-fall  = <3>; /*0:8us 1:4ms 2:32ms 3:512ms*/
+		sc,sc8586,pmid2out-ovp-dis = <0>;
+		sc,sc8586,pmid2out-ovp = <7>; /*PMID/N-VOUT > 0.324*vout*/
+		sc,sc8586,pmid2out-uvp-dis = <0>;
+		sc,sc8586,pmid2out-uvp = <7>; /*PMID/N-VOUT < -0.165*vout*/
         	sc,sc8586,fsw-set = <20>; /*200khz + val * 50*/
         	sc,sc8586,ss-timeout = <5>; /*3:320ms 4:1280ms 5:5120ms 6:20.48s 7:81.92s*/
         	sc,sc8586,wd-timeout = <0>; /*0:disable 1:0.2s 2:0.5s 3:1s 4:5s 5:30s*/
         	sc,sc8586,ibat-sns-r = <0>; /*0:1mho 1:2mho*/
-        	sc,sc8586,mode = <0>; /*0:4->1 1:3->1 2:2->1 3:1->1 4:1<-4 5:1<-3 6:1<-2 7:1<-1*/
+		sc,sc8586,mode = <2>; /*0:4->1 1:3->1 2:2->1 3:1->1 4:1<-4 5:1<-3 6:1<-2 7:1<-1*/
         	sc,sc8586,tshut-dis = <1>;
         	sc,sc8686,vbat2-adc-en = <0>;
-        	sc,sc8586,scp-block-en = <1>;
-        	sc,sc8586,dpdm-block-en = <1>;
+		sc,sc8586,scp-block-en = <0>; /*Super Charging Protocol based on dpdm*/
+		sc,sc8586,dpdm-block-en = <0>; /*evoque not use cp dpdm*/
         };
 
 	sc_wls_charger@60 {
