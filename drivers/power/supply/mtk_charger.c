@@ -4642,6 +4642,9 @@ static void mmi_basic_charge_sm(struct mtk_charger *info,
 		}
 	}
 
+	if (max_fv_mv == 0)
+		max_fv_mv = mmi->base_fv_mv;
+
 #ifdef CONFIG_MOTO_1200_CYCLE
 	if(info->mmi.cycle_cv_steps != NULL) {
 		rc = mmi_get_prop_from_battery(info,
@@ -4656,9 +4659,6 @@ static void mmi_basic_charge_sm(struct mtk_charger *info,
 	}
 	pr_err("[%s] max_fv_mv = %d,batt_cv_delata = %d",__func__,max_fv_mv,batt_cv_delata);
 #endif
-
-	if (max_fv_mv == 0)
-		max_fv_mv = mmi->base_fv_mv;
 
 	/* Determine Next State */
 	prev_step = prm->pres_chrg_step;
@@ -4889,6 +4889,11 @@ static int mmi_dual_charge_sm(struct mtk_charger *chg,
 	int max_fv_mv;
 	struct mmi_temp_zone *zone;
 	struct mmi_sm_params *prm = &chg->mmi.sm_param[batt];
+#ifdef CONFIG_MOTO_1200_CYCLE
+	int rc = 0;
+	int batt_cv_delata = 0;
+	union power_supply_propval val;
+#endif
 
 	if (!prm->temp_zones) {
 		pr_err("No Temp Zone Defined for batt %d!\n", batt);
@@ -4909,6 +4914,21 @@ static int mmi_dual_charge_sm(struct mtk_charger *chg,
 
 	if (max_fv_mv == 0)
 		max_fv_mv = chg->mmi.base_fv_mv;
+
+#ifdef CONFIG_MOTO_1200_CYCLE
+	if(chg->mmi.cycle_cv_steps != NULL) {
+		rc = mmi_get_prop_from_battery(chg,
+					POWER_SUPPLY_PROP_CYCLE_COUNT, &val);
+		if (rc < 0) {
+			pr_err("[%s]Error getting battery cycle count rc = %d\n", __func__, rc);
+		} else {
+			batt_cv_delata = mmi_get_batt_cv_delata_by_cycle(val.intval);
+			if( batt_cv_delata > 0)
+				max_fv_mv = max_fv_mv - batt_cv_delata;
+		}
+	}
+	pr_info("[%s] Batt %d: max_fv_mv = %d, batt_cv_delata = %d\n",__func__, batt, max_fv_mv, batt_cv_delata);
+#endif
 
 	prm->max_fv_mv = max_fv_mv;
 
