@@ -159,33 +159,42 @@ static void lcm_dcs_write(struct lcm *ctx, const void *data, size_t len)
 
 static void lcm_panel_init(struct lcm *ctx)
 {
-	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x1F);
-	lcm_dcs_write_seq_static(ctx, 0x8A, 0x3E, 0x01);
-	lcm_dcs_write_seq_static(ctx, 0x82, 0x00, 0x80);
-	lcm_dcs_write_seq_static(ctx, 0x83, 0x1B);
-	lcm_dcs_write_seq_static(ctx, 0x8F, 0x09, 0x19);
-	lcm_dcs_write_seq_static(ctx, 0x85, 0x39);
-
-	lcm_dcs_write_seq_static(ctx, 0x87, 0x09);
-	lcm_dcs_write_seq_static(ctx, 0x91, 0x09, 0x19);
-
-	lcm_dcs_write_seq_static(ctx, 0x89, 0x43, 0x00, 0x04, 0xF0, 0x55);
 	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x08);
-
 	lcm_dcs_write_seq_static(ctx, 0xC8, 0x62);
 
 	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x21);
 	lcm_dcs_write_seq_static(ctx, 0xA4, 0x38);
 
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x23);
+	lcm_dcs_write_seq_static(ctx, 0x85, 0x15);
+
+	/* 1bit esd check */
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x06);
+	lcm_dcs_write_seq_static(ctx, 0xC6, 0x01);
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x08);
+	lcm_dcs_write_seq_static(ctx, 0xD2, 0x01);
+	lcm_dcs_write_seq_static(ctx, 0xD3, 0x00);
+	lcm_dcs_write_seq_static(ctx, 0xED, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
+	lcm_dcs_write_seq_static(ctx, 0xEE, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
+
+	/* pcd start */
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x4B);
+	lcm_dcs_write_seq_static(ctx, 0xEE, 0x10);
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x1C);
+	lcm_dcs_write_seq_static(ctx, 0xD3, 0x41);
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x03);
+	lcm_dcs_write_seq_static(ctx, 0xBD, 0xD1);
+	lcm_dcs_write_seq_static(ctx, 0xBB, 0x52);
+
+	/* normal setting */
 	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x00);
 	lcm_dcs_write_seq_static(ctx, 0x5E, 0x01);
 	lcm_dcs_write_seq_static(ctx, 0x60, 0x00);
-
 	lcm_dcs_write_seq_static(ctx, 0x61, 0x02);
 	lcm_dcs_write_seq_static(ctx, 0x6D, 0x01);
 	lcm_dcs_write_seq_static(ctx, 0x35, 0x00);
 	lcm_dcs_write_seq_static(ctx, 0x53, 0x20);
-	lcm_dcs_write_seq_static(ctx, 0x51, 0x0A, 0x28, 0x04, 0xA6);
+	lcm_dcs_write_seq_static(ctx, 0x51, 0x00, 0x00, 0x00, 00);
 	lcm_dcs_write_seq_static(ctx, 0x11);
 	usleep_range(120 * 1000, 121 * 1000);
 	lcm_dcs_write_seq_static(ctx, 0x29);
@@ -262,9 +271,11 @@ static int lcm_unprepare(struct drm_panel *panel)
 	if (!ctx->prepared)
 		return 0;
 
+	lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x00);
 	lcm_dcs_write_seq_static(ctx, 0x28);
+	usleep_range(20 * 1000, 21 * 1000);
 	lcm_dcs_write_seq_static(ctx, 0x10);
-	msleep(120);
+	usleep_range(190 * 1000, 191 * 1000);
 
 	ctx->error = 0;
 	ctx->prepared = false;
@@ -347,8 +358,32 @@ static int lcm_enable(struct drm_panel *panel)
 #define PLL_CLOCK (220)
 
 
-static const struct drm_display_mode switch_mode_120hz = {
-	.clock		= 373000,
+static const struct drm_display_mode mode_120hz = {
+	.clock		= 419405,
+	.hdisplay	= HACT,
+	.hsync_start	= HACT + HFP,
+	.hsync_end	= HACT + HFP + HSA,
+	.htotal		= HACT + HFP + HSA + HBP,
+	.vdisplay	= VACT,
+	.vsync_start	= VACT + VFP,
+	.vsync_end	= VACT + VFP + VSA,
+	.vtotal		= VACT + VFP + VSA + VBP,
+};
+
+static const struct drm_display_mode mode_90hz = {
+	.clock		= 314554,
+	.hdisplay	= HACT,
+	.hsync_start	= HACT + HFP,
+	.hsync_end	= HACT + HFP + HSA,
+	.htotal		= HACT + HFP + HSA + HBP,
+	.vdisplay	= VACT,
+	.vsync_start	= VACT + VFP,
+	.vsync_end	= VACT + VFP + VSA,
+	.vtotal		= VACT + VFP + VSA + VBP,
+};
+
+static const struct drm_display_mode mode_60hz = {
+	.clock		= 209703,
 	.hdisplay	= HACT,
 	.hsync_start	= HACT + HFP,
 	.hsync_end	= HACT + HFP + HSA,
@@ -364,9 +399,9 @@ static struct mtk_panel_params ext_params_120hz = {
 	.dyn_fps = {
 		.switch_en = 1,
 		.vact_timing_fps = 120,
-		.data_rate = 900,
+		.data_rate = 1012,
 	},
-	.data_rate = 900,
+	.data_rate = 1012,
 	.cust_esd_check = 0,
 	.esd_check_enable = 0,
 	.lcm_esd_check_table[0] = {
@@ -375,8 +410,8 @@ static struct mtk_panel_params ext_params_120hz = {
 		.para_list[0] = 0x9C,
 	},
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
-	.physical_width_um = 69540,
-	.physical_height_um = 154454,
+	.physical_width_um = 67120,
+	.physical_height_um = 145730,
 	.lp_perline_en = 1,
 	.vdo_per_frame_lp_enable = 1,
 	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
@@ -416,16 +451,150 @@ static struct mtk_panel_params ext_params_120hz = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 	},
-	.data_rate = 552,
 	.lfr_enable = 0,
 	.lfr_minimum_fps = 60,
 
-	//.change_fps_by_vfp_send_cmd = 1,
+	//.panel_cellid_reg = 0xAC,
+	//.panel_cellid_offset_reg = 0x6F,
+	//.panel_cellid_offset = 0x0D,
+	//.panel_cellid_len = 23,
+
+	.panel_ver = 1,
+	.panel_name = "tm_ili97680a_632_1216_2640",
+	.panel_supplier = "tm-ili97680a",
+
+	//.check_panel_feature = 1,
+};
+
+static struct mtk_panel_params ext_params_90hz = {
 	.dyn_fps = {
-		.switch_en = 0,
-		.vact_timing_fps = 120,
-		//.dfps_cmd_table[0] = {0, 2, {0x2F, 0x00} },
+		.switch_en = 1,
+		.vact_timing_fps = 90,
+		.data_rate = 762,
 	},
+	.data_rate = 762,
+	.cust_esd_check = 0,
+	.esd_check_enable = 0,
+	.lcm_esd_check_table[0] = {
+		.cmd = 0x0A,
+		.count = 1,
+		.para_list[0] = 0x9C,
+	},
+	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
+	.physical_width_um = 67120,
+	.physical_height_um = 145730,
+	.lp_perline_en = 1,
+	.vdo_per_frame_lp_enable = 1,
+	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
+	.dsc_param_load_mode = 0, //0: default flow; 1: key param only; 2: full control
+	.dsc_params = {
+		.enable = 1,
+		.ver = 18,
+		.slice_mode = 1,
+		.rgb_swap = 0,
+		.dsc_cfg = 40,
+		.rct_on = 1,
+		.bit_per_channel = 10,
+		.dsc_line_buf_depth = 11,
+		.bp_enable = 1,
+		.bit_per_pixel = 128,
+		.pic_height = 2640,
+		.pic_width = 1216,
+		.slice_height = 20,
+		.slice_width = 608,
+		.chunk_size = 608,
+		.xmit_delay = 512,
+		.dec_delay = 586,
+		.scale_value = 32,
+		.increment_interval = 495,
+		.decrement_interval = 8,
+		.line_bpg_offset = 13,
+		.nfl_bpg_offset = 1402,
+		.slice_bpg_offset = 1147,
+		.initial_offset = 6144,
+		.final_offset = 4320,
+		.flatness_minqp = 7,
+		.flatness_maxqp = 16,
+		.rc_model_size = 8192,
+		.rc_edge_factor = 6,
+		.rc_quant_incr_limit0 = 15,
+		.rc_quant_incr_limit1 = 15,
+		.rc_tgt_offset_hi = 3,
+		.rc_tgt_offset_lo = 3,
+	},
+	.lfr_enable = 0,
+	.lfr_minimum_fps = 60,
+
+	//.panel_cellid_reg = 0xAC,
+	//.panel_cellid_offset_reg = 0x6F,
+	//.panel_cellid_offset = 0x0D,
+	//.panel_cellid_len = 23,
+
+	.panel_ver = 1,
+	.panel_name = "tm_ili97680a_632_1216_2640",
+	.panel_supplier = "tm-ili97680a",
+
+	//.check_panel_feature = 1,
+};
+
+static struct mtk_panel_params ext_params_60hz = {
+	.dyn_fps = {
+		.switch_en = 1,
+		.vact_timing_fps = 60,
+		.data_rate = 502,
+	},
+	.data_rate = 502,
+	.cust_esd_check = 0,
+	.esd_check_enable = 0,
+	.lcm_esd_check_table[0] = {
+		.cmd = 0x0A,
+		.count = 1,
+		.para_list[0] = 0x9C,
+	},
+	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
+	.physical_width_um = 67120,
+	.physical_height_um = 145730,
+	.lp_perline_en = 1,
+	.vdo_per_frame_lp_enable = 1,
+	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
+	.dsc_param_load_mode = 0, //0: default flow; 1: key param only; 2: full control
+	.dsc_params = {
+		.enable = 1,
+		.ver = 18,
+		.slice_mode = 1,
+		.rgb_swap = 0,
+		.dsc_cfg = 40,
+		.rct_on = 1,
+		.bit_per_channel = 10,
+		.dsc_line_buf_depth = 11,
+		.bp_enable = 1,
+		.bit_per_pixel = 128,
+		.pic_height = 2640,
+		.pic_width = 1216,
+		.slice_height = 20,
+		.slice_width = 608,
+		.chunk_size = 608,
+		.xmit_delay = 512,
+		.dec_delay = 586,
+		.scale_value = 32,
+		.increment_interval = 495,
+		.decrement_interval = 8,
+		.line_bpg_offset = 13,
+		.nfl_bpg_offset = 1402,
+		.slice_bpg_offset = 1147,
+		.initial_offset = 6144,
+		.final_offset = 4320,
+		.flatness_minqp = 7,
+		.flatness_maxqp = 16,
+		.rc_model_size = 8192,
+		.rc_edge_factor = 6,
+		.rc_quant_incr_limit0 = 15,
+		.rc_quant_incr_limit1 = 15,
+		.rc_tgt_offset_hi = 3,
+		.rc_tgt_offset_lo = 3,
+	},
+	.lfr_enable = 0,
+	.lfr_minimum_fps = 60,
 
 	//.panel_cellid_reg = 0xAC,
 	//.panel_cellid_offset_reg = 0x6F,
@@ -449,14 +618,18 @@ static int lcm_setbacklight_cmdq(void *dsi, dcs_write_gce cb, void *handle,
 				 unsigned int level)
 {
 	struct lcm *ctx = g_ctx;
-	char bl_tb[] = {0x51, 0x0A, 0x28, 0x04, 0xA6};
+	char bl_tb[] = {0x51, 0x0A, 0x28};
+
+	printk("%s backlight level = %d  \n",__func__,level);
+	bl_tb[1] = (level >> 8) & 0x3F;
+	bl_tb[2] = level & 0xFF;
 
 	if (!cb)
 		return -1;
-
 	cb(dsi, handle, bl_tb, ARRAY_SIZE(bl_tb));
-
 	atomic_set(&ctx->current_bl, level);
+	if (!level)
+		atomic_set(&ctx->hbm_mode, 0);
 
 	return 0;
 }
@@ -478,7 +651,6 @@ struct drm_display_mode *get_mode_by_id(struct drm_connector *connector,
 {
 	struct drm_display_mode *m;
 	unsigned int i = 0;
-
 	list_for_each_entry(m, &connector->modes, head) {
 		if (i == mode)
 			return m;
@@ -492,24 +664,388 @@ static int mtk_panel_ext_param_set(struct drm_panel *panel,
 {
 	struct mtk_panel_ext *ext = find_panel_ext(panel);
 	int ret = 0;
-	int dst_fps = 0;
 	struct drm_display_mode *m = get_mode_by_id(connector, mode);
 	struct lcm *ctx = panel_to_lcm(panel);
 
-	dst_fps = 120;
-
-	/*if (dst_fps == 48) {
-		ext->params = &ext_params_48hz;
-	} else*/
-	if (dst_fps == 120) {
+	if (drm_mode_vrefresh(m) == 120) {
 		ext->params = &ext_params_120hz;
+	} else if (drm_mode_vrefresh(m) == 90) {
+		ext->params = &ext_params_90hz;
+	} else if (drm_mode_vrefresh(m) == 60) {
+		ext->params = &ext_params_60hz;
+	} else {
+		pr_err("%s, errer\n", __func__);
+		ret = -EINVAL;
+	}
+
+	printk("%s exit current_fps = %d \n",__func__,atomic_read(&ctx->current_fps));
+	return ret;
+}
+
+static int mtk_panel_ext_param_get(struct drm_panel *panel,
+	struct drm_connector *connector,
+	struct mtk_panel_params **ext_param,
+	unsigned int mode)
+{
+	int ret = 0;
+	struct drm_display_mode *m = get_mode_by_id(connector, mode);
+
+	if (drm_mode_vrefresh(m) == 120)
+		*ext_param = &ext_params_120hz;
+	else if (drm_mode_vrefresh(m) == 90)
+		*ext_param = &ext_params_90hz;
+	else if (drm_mode_vrefresh(m) == 60)
+		*ext_param = &ext_params_60hz;
+	else
+		ret = 1;
+
+	return ret;
+}
+
+static void mode_switch_to_120(struct drm_panel *panel,
+	enum MTK_PANEL_MODE_SWITCH_STAGE stage)
+{
+	if (stage == BEFORE_DSI_POWERDOWN) {
+		struct lcm *ctx = panel_to_lcm(panel);
+
+		lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x00);
+		lcm_dcs_write_seq_static(ctx, 0x60, 0x00);
+		atomic_set(&ctx->current_fps, 120);
+	}
+}
+
+static void mode_switch_to_90(struct drm_panel *panel,
+	enum MTK_PANEL_MODE_SWITCH_STAGE stage)
+{
+	if (stage == BEFORE_DSI_POWERDOWN) {
+		struct lcm *ctx = panel_to_lcm(panel);
+
+		lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x00);
+		lcm_dcs_write_seq_static(ctx, 0x60, 0x03);
+		atomic_set(&ctx->current_fps, 90);
+	}
+}
+
+static void mode_switch_to_60(struct drm_panel *panel,
+	enum MTK_PANEL_MODE_SWITCH_STAGE stage)
+{
+	if (stage == BEFORE_DSI_POWERDOWN) {
+		struct lcm *ctx = panel_to_lcm(panel);
+
+		lcm_dcs_write_seq_static(ctx, 0xFF, 0x5A, 0xA5, 0x00);
+		lcm_dcs_write_seq_static(ctx, 0x60, 0x04);
+		atomic_set(&ctx->current_fps, 60);
+	}
+}
+
+static int mode_switch(struct drm_panel *panel,
+		struct drm_connector *connector, unsigned int cur_mode,
+		unsigned int dst_mode, enum MTK_PANEL_MODE_SWITCH_STAGE stage)
+{
+	int ret = 0;
+	int dst_fps = 0;
+	struct drm_display_mode *m = get_mode_by_id(connector, dst_mode);
+
+	pr_info("%s cur_mode = %d dst_mode %d\n", __func__, cur_mode, dst_mode);
+
+	dst_fps = m ? drm_mode_vrefresh(m) : -EINVAL;
+
+	if (dst_fps == 60) { /* 60 switch to 120 */
+		mode_switch_to_60(panel, stage);
+	} else if (dst_fps == 90) { /* 1200 switch to 60 */
+		mode_switch_to_90(panel, stage);
+	} else if (dst_fps == 120) { /* 1200 switch to 60 */
+		mode_switch_to_120(panel, stage);
 	} else {
 		pr_err("%s, dst_fps %d\n", __func__, dst_fps);
 		ret = -EINVAL;
 	}
+	return ret;
+}
 
-	if (!ret)
-		atomic_set(&ctx->current_fps, drm_mode_vrefresh(m));
+static struct mtk_panel_para_table panel_lhbm_on[] = {
+	{4, {0xff, 0x5a, 0xa5, 0x00}},
+	{2, {0x6e, 0x03}},
+};
+
+static struct mtk_panel_para_table panel_lhbm_off[] = {
+	{4, {0xff, 0x5a, 0xa5, 0x00}},
+	{2, {0x6e, 0x00}},
+};
+
+static int panel_lhbm_set_cmdq(void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t on, uint32_t bl_level, uint32_t fps)
+{
+	if (on) {
+		cb(dsi, handle, panel_lhbm_off, sizeof(panel_lhbm_off) / sizeof(struct mtk_panel_para_table));
+
+	} else {
+		cb(dsi, handle, panel_lhbm_on, sizeof(panel_lhbm_on) / sizeof(struct mtk_panel_para_table));
+	}
+
+	return 0;
+}
+
+static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t hbm_state)
+{
+	unsigned int level = atomic_read(&ctx->current_bl);
+	unsigned int fps = atomic_read(&ctx->current_fps);
+
+	if (hbm_state > 2) return -1;
+
+	switch (hbm_state)
+	{
+		case 0:
+			if (ctx->lhbm_en){
+				panel_lhbm_set_cmdq(dsi, cb, handle, 0, level,  fps);
+			}
+			break;
+		case 1:
+			if (ctx->lhbm_en) {
+				panel_lhbm_set_cmdq(dsi, cb, handle, 0, level,  fps);
+
+			}
+			break;
+		case 2:
+			if (ctx->lhbm_en){
+				panel_lhbm_set_cmdq(dsi, cb, handle, 1, level,  fps);
+			}
+			break;
+		default:
+			break;
+	}
+
+	atomic_set(&ctx->hbm_mode, hbm_state);
+	return 0;
+}
+static struct mtk_panel_para_table panel_dc_off[] = {
+	{4, {0xFF,0x5A,0xA5,0x08}},
+	{2, {0x98,0x02}},
+	{4, {0xFF,0x5A,0xA5,0x4F}},
+	{2, {0x81,0x02}},
+	{2, {0x88,0x78}},
+	{4, {0xFF,0x5A,0xA5,0x24}},
+	{2, {0x9D,0x0D}},
+	{5, {0x91,0x01,0x00,0x23,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x23}},
+	{2, {0x80,0x50}},
+	{2, {0xA6,0xFF}},
+	{2, {0xA7,0xF0}},
+	{4, {0xFF,0x5A,0xA5,0x24}},
+	{2, {0xA2,0x43}},
+	{2, {0xA3,0x98}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{3, {0x95,0x10,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{2, {0xF0,0x01}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x63}},
+	{6, {0xF1,0x20,0x20,0x20,0x20,0x20}},
+	{6, {0xFE,0x20,0x20,0x20,0x20,0x20}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF2,0xF0,0xF0,0xF0,0xF0,0xF0}},
+	{6, {0xFE,0xF0,0xF0,0xF0,0xF0,0xF0}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF3,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF4,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{2, {0xF0,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x08}},
+	{2, {0x98,0xA6}},
+	{4, {0xFF,0x5A,0xA5,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x4F}},
+	{2, {0x8B,0x78}},
+};
+
+static struct mtk_panel_para_table panel_dc_on[] = {
+	{4, {0xFF,0x5A,0xA5,0x08}},
+	{2, {0x98,0x02}},
+	{4, {0xFF,0x5A,0xA5,0x4F}},
+	{2, {0x81,0x02}},
+	{2, {0x88,0x78}},
+	{4, {0xFF,0x5A,0xA5,0x24}},
+	{2, {0x9D,0x8D}},
+	{5, {0x91,0x44,0x00,0x56,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x23}},
+	{2, {0x80,0x90}},
+	{2, {0xA6,0xF8}},
+	{2, {0xA7,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x24}},
+	{2, {0xA2,0x00}},
+	{2, {0xA3,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{3, {0x95,0xA0,0xA0}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{2, {0xF0,0x01}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x63}},
+	{6, {0xF1,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF2,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF3,0x20,0x20,0x20,0x20,0x20}},
+	{6, {0xFE,0x20,0x20,0x20,0x20,0x20}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{6, {0xF4,0xF0,0xF0,0xF0,0xF0,0xF0}},
+	{6, {0xFE,0xF0,0xF0,0xF0,0xF0,0xF0}},
+	{6, {0xFE,0x00,0x00,0x00,0x00,0x00}},
+	{2, {0xFE,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x53}},
+	{2, {0xF0,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x08}},
+	{2, {0x98,0xA6}},
+	{4, {0xFF,0x5A,0xA5,0x00}},
+	{2, {0x00,0x00}},
+	{4, {0xFF,0x5A,0xA5,0x4F}},
+	{2, {0x8B,0x78}},
+};
+
+static int pane_dc_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t dc_state)
+{
+	unsigned int para_count = 0;
+	struct mtk_panel_para_table *pTable;
+
+	if (dc_state) {
+		para_count = sizeof(panel_dc_on) / sizeof(struct mtk_panel_para_table);
+		pTable = panel_dc_on;
+	} else {
+		para_count = sizeof(panel_dc_off) / sizeof(struct mtk_panel_para_table);
+		pTable = panel_dc_off;
+	}
+	cb(dsi, handle, pTable, para_count);
+	atomic_set(&ctx->dc_mode, dc_state);
+	pr_info("%s: current_fps %d\n", __func__, atomic_read(&ctx->current_fps));
+	return 0;
+}
+
+
+static int panel_feature_get(struct drm_panel *panel, struct panel_param_info *param_info){
+
+	struct lcm *ctx = panel_to_lcm(panel);
+	int ret = 0;
+
+	switch (param_info->param_idx) {
+		case PARAM_CABC:
+			break;
+		case PARAM_ACL:
+			ret = -1;
+			break;
+		case PARAM_HBM:
+			param_info->value = atomic_read(&ctx->hbm_mode);
+			break;
+		case PARAM_DC:
+			param_info->value = atomic_read(&ctx->dc_mode);
+			break;
+		default:
+			ret = -1;
+			break;
+	}
+	return ret;
+
+}
+
+static int panel_feature_set(struct drm_panel *panel, void *dsi,
+			      dcs_grp_write_gce cb, void *handle, struct panel_param_info param_info)
+{
+
+	struct lcm *ctx = panel_to_lcm(panel);
+	int ret = 0;
+	if ((!cb) || (!ctx->enabled))
+		return -1;
+	pr_info("%s: set feature %d to %d\n", __func__, param_info.param_idx, param_info.value);
+
+	switch (param_info.param_idx) {
+		case PARAM_CABC:
+			break;
+		case PARAM_ACL:
+			ret = -1;
+			break;
+		case PARAM_HBM:
+			atomic_set(&ctx->hbm_mode, param_info.value);
+			panel_hbm_set_cmdq(ctx, dsi, cb, handle, param_info.value);
+			break;
+		case PARAM_DC:
+			pane_dc_set_cmdq(ctx, dsi, cb, handle, param_info.value);
+			atomic_set(&ctx->dc_mode, param_info.value);
+			break;
+		default:
+			ret = -1;
+			break;
+	}
+	pr_info("%s: set feature %d to %d success\n", __func__, param_info.param_idx, param_info.value);
 	return ret;
 }
 
@@ -550,10 +1086,10 @@ static struct mtk_panel_funcs ext_funcs = {
 	.power_down = panel_ext_powerdown,
 	.ata_check = panel_ata_check,
 	.ext_param_set = mtk_panel_ext_param_set,
-	//.ext_param_get = mtk_panel_ext_param_get,
-	//.mode_switch = mode_switch,
-	//.panel_feature_set = panel_feature_set,
-	//.panel_feature_get = panel_feature_get,
+	.ext_param_get = mtk_panel_ext_param_get,
+	.mode_switch = mode_switch,
+	.panel_feature_set = panel_feature_set,
+	.panel_feature_get = panel_feature_get,
 	//.scaling_mode_mapping = mtk_scaling_mode_mapping,
 	//.doze_get_mode_flags = panel_doze_get_mode_flags,
 	//.doze_disable = panel_doze_disable,
@@ -562,16 +1098,17 @@ static struct mtk_panel_funcs ext_funcs = {
 };
 #endif
 
-static int lcm_get_modes(struct drm_panel *panel,
-					struct drm_connector *connector)
+static int lcm_get_modes(struct drm_panel *panel, struct drm_connector *connector)
 {
 	struct drm_display_mode *mode1;
+	struct drm_display_mode *mode2;
+	struct drm_display_mode *mode3;
 
-	mode1 = drm_mode_duplicate(connector->dev, &switch_mode_120hz);
+	mode1 = drm_mode_duplicate(connector->dev, &mode_120hz);
 	if (!mode1) {
 		dev_info(connector->dev->dev, "failed to add mode %ux%ux@%u\n",
-			 switch_mode_120hz.hdisplay, switch_mode_120hz.vdisplay,
-			 drm_mode_vrefresh(&switch_mode_120hz));
+			 mode_120hz.hdisplay, mode_120hz.vdisplay,
+			 drm_mode_vrefresh(&mode_120hz));
 		return -ENOMEM;
 	}
 
@@ -579,9 +1116,32 @@ static int lcm_get_modes(struct drm_panel *panel,
 	mode1->type = DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED;
 	drm_mode_probed_add(connector, mode1);
 
-	connector->display_info.width_mm = 70;
-	connector->display_info.height_mm = 154;
+	mode2 = drm_mode_duplicate(connector->dev, &mode_90hz);
+	if (!mode2) {
+		dev_info(connector->dev->dev, "failed to add mode %ux%ux@%u\n",
+			 mode_90hz.hdisplay, mode_90hz.vdisplay,
+			 drm_mode_vrefresh(&mode_90hz));
+		return -ENOMEM;
+	}
 
+	drm_mode_set_name(mode2);
+	mode2->type = DRM_MODE_TYPE_DRIVER;
+	drm_mode_probed_add(connector, mode2);
+
+	mode3 = drm_mode_duplicate(connector->dev, &mode_60hz);
+	if (!mode3) {
+		dev_info(connector->dev->dev, "failed to add mode %ux%ux@%u\n",
+			 mode_60hz.hdisplay, mode_60hz.vdisplay,
+			 drm_mode_vrefresh(&mode_60hz));
+		return -ENOMEM;
+	}
+	drm_mode_set_name(mode3);
+	mode3->type = DRM_MODE_TYPE_DRIVER;
+	drm_mode_probed_add(connector, mode3);
+
+	connector->display_info.width_mm = 67;
+	connector->display_info.height_mm = 146;
+	printk("%s exit  \n",__func__);
 	return 1;
 }
 
