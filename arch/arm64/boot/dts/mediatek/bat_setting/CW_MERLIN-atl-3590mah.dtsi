@@ -15,12 +15,12 @@ merlin-atl-3590mah {
 	fcc_design = <3590>;
 	config_profile_info = [ 2D 00 00 00 00 00 00 00
 				AC BC BC C5 B2 AB C8 A8
-				97 FF DE A9 90 78 61 50
-				45 3E 31 9C 79 E4 CA E4
-				D1 A2 CE D0 D6 DC DF DD
-				F2 E3 D1 C7 C0 C6 CD CB
-				D4 A6 91 DE FF FF FF 71
-				20 96 7B 10 00 A2 1C 00
-				00 00 64 13 B1 20 00 00
-				00 00 00 00 00 00 00 42];
+				97 FF DC A7 8E 76 60 4E
+				44 3C 30 9A 77 E3 1B E1
+				AF B6 CD D1 D7 DC DC DE
+				F2 D9 CC C3 BE C6 CB CB
+				D1 98 99 E0 FE FF FF FF
+				20 8F 7B 10 00 A2 40 00
+				00 00 64 14 B1 3E 00 00
+				00 00 00 00 00 00 00 18];
 };
