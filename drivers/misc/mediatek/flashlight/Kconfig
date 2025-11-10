@@ -204,3 +204,9 @@ config MTK_FLASHLIGHT_DLPT
 	  the current of battary dynamicly. It will start by request
 	  and notice user by kernel notifier.
 
+config MTK_FLASHLIGHT_TOUT_MAX_MASERA
+	bool "Mediatek flashlight dynamic low power throttling"
+	depends on MTK_FLASHLIGHT
+	help
+	  MASERA flashlight tout max threshold.
+

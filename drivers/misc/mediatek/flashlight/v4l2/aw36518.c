@@ -59,7 +59,11 @@
  */
 #define aw36518_FLASH_TOUT_MIN 40
 #define aw36518_FLASH_TOUT_STEP 40
+#if IS_ENABLED(CONFIG_MTK_FLASHLIGHT_TOUT_MAX_MASERA)
+#define aw36518_FLASH_TOUT_MAX 400
+#else
 #define aw36518_FLASH_TOUT_MAX 280
+#endif
 
 /*  TORCH BRT
  *	min 750uA, step 1510uA, max 386000uA
@@ -262,7 +266,12 @@ static int aw36518_flash_tout_ctrl(struct aw36518_flash *flash,
 	}
 	else
 	{
+#if IS_ENABLED(CONFIG_MTK_FLASHLIGHT_TOUT_MAX_MASERA)
+		tout_bits = 0x09;  //The register value represents 400ms
+		printk(KERN_INFO "File: %s, Function: %s, Line: %d, register value: 0x%x\n", __FILE__, __func__, __LINE__, tout_bits);
+#else
 		tout_bits = 0x06;  //The register value represents 280ms
+#endif
 	}
 	rval = regmap_update_bits(flash->regmap,
 				  REG_FLASH_TOUT, 0x0f, tout_bits);
