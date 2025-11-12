@@ -402,8 +402,9 @@ static struct mtk_panel_params ext_params_120hz = {
 		.data_rate = 1012,
 	},
 	.data_rate = 1012,
-	.cust_esd_check = 0,
-	.esd_check_enable = 0,
+	.cust_esd_check = 1,
+	.esd_check_enable = 1,
+	.esd_check_period = 8000,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A,
 		.count = 1,
@@ -463,7 +464,7 @@ static struct mtk_panel_params ext_params_120hz = {
 	.panel_name = "tm_ili97680a_632_1216_2640",
 	.panel_supplier = "tm-ili97680a",
 
-	//.check_panel_feature = 1,
+	.check_panel_feature = 1,
 };
 
 static struct mtk_panel_params ext_params_90hz = {
@@ -473,8 +474,9 @@ static struct mtk_panel_params ext_params_90hz = {
 		.data_rate = 762,
 	},
 	.data_rate = 762,
-	.cust_esd_check = 0,
-	.esd_check_enable = 0,
+	.cust_esd_check = 1,
+	.esd_check_enable = 1,
+	.esd_check_period = 8000,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A,
 		.count = 1,
@@ -534,7 +536,7 @@ static struct mtk_panel_params ext_params_90hz = {
 	.panel_name = "tm_ili97680a_632_1216_2640",
 	.panel_supplier = "tm-ili97680a",
 
-	//.check_panel_feature = 1,
+	.check_panel_feature = 1,
 };
 
 static struct mtk_panel_params ext_params_60hz = {
@@ -544,8 +546,9 @@ static struct mtk_panel_params ext_params_60hz = {
 		.data_rate = 502,
 	},
 	.data_rate = 502,
-	.cust_esd_check = 0,
-	.esd_check_enable = 0,
+	.cust_esd_check = 1,
+	.esd_check_enable = 1,
+	.esd_check_period = 8000,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A,
 		.count = 1,
@@ -605,7 +608,7 @@ static struct mtk_panel_params ext_params_60hz = {
 	.panel_name = "tm_ili97680a_632_1216_2640",
 	.panel_supplier = "tm-ili97680a",
 
-	//.check_panel_feature = 1,
+	.check_panel_feature = 1,
 };
 
 static int panel_ata_check(struct drm_panel *panel)
