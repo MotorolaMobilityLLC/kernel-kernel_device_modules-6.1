@@ -427,6 +427,32 @@ int dw9784_wait_check_register(unsigned short reg, unsigned short ref)
 	return FUNC_PASS;
 }
 
+int dw9784_wait_check_register2(unsigned short reg, unsigned short ref)
+{
+	/*
+	reg : read target register
+	ref : compare reference data
+	every 1ms check once
+	*/
+	unsigned short r_data;
+	int i=0;
+
+	for(i = 0; i < LOOP_A; i++) {
+		ois_i2c_rd_u16(m_client, reg, &r_data); //Read status
+		if(r_data == ref) {
+			break;
+		}
+		else {
+			if (i >= LOOP_B) {
+				LOG_INF("[dw9784_wait_check_register]fail: 0x%04X", r_data);
+				return FUNC_FAIL;
+			}
+		}
+		ois_mdelay(WAIT_TIME2);
+	}
+	return FUNC_PASS;
+}
+
 int gyro_offset_check_update(void)
 {
 	#define MAX_GAP_PERCENT 10
@@ -790,7 +816,8 @@ static int dw9784_release(struct dw9784_device *dw9784)
 #if IS_ENABLED(CONFIG_MOT_OIS_DEINIT)
 	//disable gyro aux
 	ret = ois_i2c_wr_u16(client, 0x7017, 0x0002);
-	if (dw9784_wait_check_register(0x7017, 0x8002) == FUNC_PASS)
+	ois_mdelay(3);
+	if (dw9784_wait_check_register2(0x7017, 0x8002) == FUNC_PASS)
 		LOG_INF("[dw9784_release] deinit gyro aux pass\n");
 #endif
 	ret = ois_i2c_wr_u16(client, DW9784_REG_CHIP_CTRL, OFF);

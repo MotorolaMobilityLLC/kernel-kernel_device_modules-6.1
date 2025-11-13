@@ -9,6 +9,7 @@
 #define LOOP_A							200
 #define	LOOP_B							LOOP_A-1
 #define WAIT_TIME						100
+#define WAIT_TIME2						1
 
 #define FUNC_PASS						0
 #define FUNC_FAIL						-1
@@ -192,6 +193,7 @@ int circle_motion_test (int radius, int accuracy, int deg_step, int w_time0,
 
 void ois_reset(void);
 int dw9784_wait_check_register(unsigned short reg, unsigned short ref);
+int dw9784_wait_check_register2(unsigned short reg, unsigned short ref);
 void erase_FW_flash_sector(void);
 void dw9784_code_pt_off(void);
 void dw9784_pid_erase(void);
