@@ -14,6 +14,10 @@
 &smart_battery {
 	mmi,vbatt-empty-mv = <2800>;
 	mmi,vbatt-empty-cold-mv = <2800>;
+	cyclecount-shutdown-voltage-zones = <0 210 3000>,
+				<211 300 3050>,
+				<301 570 3100>,
+				<571 0xffff 3200>;
 };
 
 &cw2217_flip {
