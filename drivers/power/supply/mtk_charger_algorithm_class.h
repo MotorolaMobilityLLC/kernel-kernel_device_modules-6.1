@@ -75,6 +75,11 @@ enum charger_configuration {
 	DUAL_HVDIVIDER_CHARGERS,
 };
 
+enum pe50_cp_op_mode {
+	CP_2_1_MODE = 0,
+	CP_3_1_MODE,
+	CP_4_1_MODE,
+};
 struct chg_alg_device {
 	struct chg_alg_properties props;
 	const struct chg_alg_ops *ops;

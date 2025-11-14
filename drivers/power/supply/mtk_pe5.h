@@ -97,12 +97,6 @@ enum mmi_convert_ratio {
 	MMI_RATIO_HIGH,
 };
 
-enum pe50_cp_op_mode {
-	CP_2_1_MODE = 0,
-	CP_3_1_MODE,
-	CP_4_1_MODE,
-};
-
 struct pe50_ta_status {
 	int temperature;
 	bool ocp;

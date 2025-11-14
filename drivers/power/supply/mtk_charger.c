@@ -3949,6 +3949,7 @@ static int mmi_get_apdo_power(struct mtk_charger *info, bool force)
 {
 	int ret = 0;
 	int pmax_mw = 0;
+	int cp_op_mode = 0;
 	struct adapter_auth_data *data = &info->mmi.apdo_cap;
 	struct adapter_auth_data _data = {
 		.vcap_min = 6800,
@@ -3956,16 +3957,28 @@ static int mmi_get_apdo_power(struct mtk_charger *info, bool force)
 		.icap_min = 1000,
 	};
 
-	if(info->mmi.pd_pmax_mw >= MOTO_90W){
+	if (info->dvchg1_dev)
+		charger_dev_get_cp_operation_max_mode(info->dvchg1_dev, &cp_op_mode);
+
+	if(cp_op_mode == CP_4_1_MODE)
 		_data.vcap_max = 20000;
-	}
 
 	if (data->vta_max == 0 || data->ita_max == 0 || force == true) {
 		ret = adapter_dev_update_apdo_cap(info->pd_adapter, &_data);
 		if (ret < 0 || ret != MTK_ADAPTER_OK) {
-			pr_info("%s get apdo cap fail(%d)\n", __func__, ret);
-			pmax_mw = 0;
-			return pmax_mw;
+			if (cp_op_mode == CP_4_1_MODE) {
+				_data.vcap_max = 11000;
+				ret = adapter_dev_update_apdo_cap(info->pd_adapter, &_data);
+				if (ret < 0 || ret != MTK_ADAPTER_OK) {
+					pr_info("%s CP_4_1_MODE get apdo cap fail(%d)\n", __func__, ret);
+					pmax_mw = 0;
+					return pmax_mw;
+				}
+			} else {
+				pr_info("%s get apdo cap fail(%d)\n", __func__, ret);
+				pmax_mw = 0;
+				return pmax_mw;
+			}
 		}
 
 		data->vta_min = _data.vta_min;
