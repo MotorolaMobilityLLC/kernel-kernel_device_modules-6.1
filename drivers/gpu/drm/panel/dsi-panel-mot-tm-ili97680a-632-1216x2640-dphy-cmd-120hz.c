@@ -776,10 +776,10 @@ static struct mtk_panel_para_table panel_lhbm_off[] = {
 static int panel_lhbm_set_cmdq(void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t on, uint32_t bl_level, uint32_t fps)
 {
 	if (on) {
-		cb(dsi, handle, panel_lhbm_off, sizeof(panel_lhbm_off) / sizeof(struct mtk_panel_para_table));
+		cb(dsi, handle, panel_lhbm_on, sizeof(panel_lhbm_on) / sizeof(struct mtk_panel_para_table));
 
 	} else {
-		cb(dsi, handle, panel_lhbm_on, sizeof(panel_lhbm_on) / sizeof(struct mtk_panel_para_table));
+		cb(dsi, handle, panel_lhbm_off, sizeof(panel_lhbm_off) / sizeof(struct mtk_panel_para_table));
 	}
 
 	return 0;
@@ -791,6 +791,8 @@ static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, 
 	unsigned int fps = atomic_read(&ctx->current_fps);
 
 	if (hbm_state > 2) return -1;
+
+	pr_info("%s current_fps = %d hbm_state %d", __func__, atomic_read(&ctx->current_fps), hbm_state);
 
 	switch (hbm_state)
 	{
@@ -1239,7 +1241,7 @@ static int lcm_probe(struct mipi_dsi_device *dsi)
 	//atomic_set(&ctx->doze_enable, 0);
 	//atomic_set(&ctx->current_aod_y_start, AOD_Y_START_MIN);
 
-	//ctx->lhbm_en = 1;
+	ctx->lhbm_en = 1;
 	pr_info("%s- lcm,tm,ili97680a,cmd,632\n", __func__);
 
 	return ret;
