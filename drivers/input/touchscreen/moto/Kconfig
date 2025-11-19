@@ -185,3 +185,8 @@ config ESWIN_GHOST_LOG_CAPTURE
 	bool "Support ghost touch log capture feature"
 	help
 		Say Y here if support ghost touch log capture feature.
+
+config TOUCHCLASS_MMI_FORCE_ENTER_STANDBY
+	bool "Force touch enter standby mode"
+	help
+		Say Y here if need to force touch enter standby mode when disable all gestures.
