@@ -86,6 +86,7 @@
 	st54spi: st54spi@0 {
 		compatible = "st,st54spi";
 		reg = <0>;
+		mmi,status = "/chosen","mmi,nfc","ese_st";
 		spi-max-frequency = <1000000>;
 		gpio-power_nreset = <40>;
 		gpio-power_nreset-std = <&pio 40 0x00>;
