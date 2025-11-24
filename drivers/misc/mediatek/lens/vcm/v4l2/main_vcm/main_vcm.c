@@ -387,6 +387,8 @@ static int main_vcm_power_off(struct main_vcm_device *main_vcm)
 	mdelay(6);
 #elif defined(CONFIG_VIENNA_RM_CAMERA_AK7377AF) || defined(CONFIG_MOTO_VOLCANO_AK7377AAF)
 	mdelay(7);
+#elif defined(CONFIG_MASERA_RM_CAMERA_AK7377AF)
+	mdelay(5);
 #endif
 	LOG_INF("-\n");
 

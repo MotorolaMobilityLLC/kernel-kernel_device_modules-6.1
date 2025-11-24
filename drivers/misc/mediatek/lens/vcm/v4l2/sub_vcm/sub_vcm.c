@@ -345,6 +345,8 @@ static int sub_vcm_power_off(struct sub_vcm_device *sub_vcm)
 
 #if defined(CONFIG_MOTO_AF_POWER_OFF_DELAY_OULU)
 	mdelay(24);
+#elif defined(CONFIG_MASERA_FRONT_CAMERA_GT9764BAAF)
+	mdelay(6);
 #endif
 
 	return ret;

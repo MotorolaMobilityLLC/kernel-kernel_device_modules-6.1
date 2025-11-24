@@ -381,3 +381,18 @@ config CONFIG_MOTO_VOLCANO_AK7377AAF
         bool "For VOLCANO RM camera AK7377 AF power off delay"
         help
           VOLCANO  RM camera AK7377 AF power off delay
+
+config MASERA_RM_CAMERA_AK7377AF
+        bool "For MASERA RM camera AK7377 AF power off delay"
+        help
+          MASERA RM camera AK7377 AF power off delay
+
+config MASERA_RW_CAMERA_DW9800SAF
+        bool "For MASERA RW camera DW9800S AF power off delay"
+        help
+          MASERA RW camera DW9800S AF power off delay
+
+config MASERA_FRONT_CAMERA_GT9764BAAF
+        bool "For MASERA FRONT camera GT9764BA AF power off delay"
+        help
+          MASERA FRONT camera GT9764BA AF power off delay
