@@ -6,6 +6,9 @@ ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/power_throttling/
 ifeq ($(CONFIG_UFSHID_V3),y)
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/v3
 endif
+ifeq ($(CONFIG_UFS31_HID),y)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/UFS31_HID
+endif
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/vendor
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/
 ccflags-y += -I$(srctree)/drivers/ufs/core/

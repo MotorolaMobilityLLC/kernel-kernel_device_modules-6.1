@@ -195,7 +195,7 @@ static const char *const ufs_uic_dl_err_str[] = {
 	"PA_INIT"
 };
 
-#if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFSFEATURE) && !defined(CONFIG_UFS31_HID)
 static void ufs_vh_compl_command(void *data, struct ufs_hba *hba,
 			struct ufshcd_lrb *lrbp)
 {
@@ -1704,6 +1704,7 @@ static void ufs_mtk_rq_dwork_fn(struct work_struct *dwork)
 }
 #endif
 
+#if !defined(CONFIG_UFS31_HID)
 /**
  * ufs_mtk_query_ioctl - perform user read queries
  * @hba: per-adapter instance
@@ -1972,7 +1973,7 @@ ufs_mtk_ioctl(struct scsi_device *dev, unsigned int cmd, void __user *buffer)
 
 	return err;
 }
-
+#endif
 
 /**
  * ufs_mtk_init - find other essential mmio bases
@@ -2116,6 +2117,7 @@ static int ufs_mtk_init(struct ufs_hba *hba)
 	     	   PM_QOS_DEFAULT_VALUE);
 	host->pm_qos_init = true;
 
+#if !defined(CONFIG_UFS31_HID)
 	/* Provide SCSI host ioctl API */
 	hba->host->hostt->ioctl = (int (*)(struct scsi_device *, unsigned int,
 				   void __user *))ufs_mtk_ioctl;
@@ -2123,6 +2125,7 @@ static int ufs_mtk_init(struct ufs_hba *hba)
 	hba->host->hostt->compat_ioctl = (int (*)(struct scsi_device *,
 					  unsigned int,
 					  void __user *))ufs_mtk_ioctl;
+#endif
 #endif
 
 
@@ -2144,6 +2147,9 @@ static int ufs_mtk_init(struct ufs_hba *hba)
 
 	ufs_mtk_init_ioctl(hba);
 
+#if defined(CONFIG_UFSFEATURE) && defined(CONFIG_UFS31_HID)
+	ufsf_set_init(hba);
+#endif
 	goto out;
 
 out_variant_clear:
@@ -2446,7 +2452,6 @@ static int ufs_mtk_device_reset(struct ufs_hba *hba)
 	)
 		ufsf_reset_host(ufs_mtk_get_ufsf(hba));
 #endif
-
 
 	/* disable hba in middle of device reset */
 	ufshcd_hba_stop(hba);
@@ -2873,8 +2878,8 @@ static int ufs_mtk_suspend(struct ufs_hba *hba, enum ufs_pm_op pm_op,
 #if defined(CONFIG_KIOXIA_UFSHID)
 			|| IS_TOSHIBA_DEVICE(storage_mfrid)
 #endif
-	)
-#if defined(CONFIG_UFSHID_V3)
+	) 
+#if defined(CONFIG_UFSHID_V3) || defined(CONFIG_UFS31_HID)
 			ufsf_suspend(ufs_mtk_get_ufsf(hba), pm_op == UFS_SYSTEM_PM);
 #else
 			ufsf_suspend(ufs_mtk_get_ufsf(hba));
@@ -3143,7 +3148,7 @@ static void ufs_mtk_fixup_dev_quirks(struct ufs_hba *hba)
 	ufs_mtk_vreg_fix_vcc(hba);
 	ufs_mtk_vreg_fix_vccqx(hba);
 
-#if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFSFEATURE) && !defined(CONFIG_UFS31_HID)
 	if (IS_SAMSUNG_DEVICE(storage_mfrid) || IS_MICRON_DEVICE(storage_mfrid)
 #if defined(CONFIG_KIOXIA_UFSHID)
 		|| IS_TOSHIBA_DEVICE(storage_mfrid)
@@ -3169,6 +3174,11 @@ static void ufs_mtk_event_notify(struct ufs_hba *hba,
 	trace_ufs_mtk_event(evt, val);
 
 #if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFS31_HID)
+	if (IS_SAMSUNG_DEVICE(storage_mfrid)) {
+		ufsf_event_notify(hba, evt, *(u32 *)data);
+	}
+#else
 	if (IS_SAMSUNG_DEVICE(storage_mfrid) || IS_MICRON_DEVICE(storage_mfrid)
 #if defined(CONFIG_KIOXIA_UFSHID)
 		|| IS_TOSHIBA_DEVICE(storage_mfrid)
@@ -3177,6 +3187,7 @@ static void ufs_mtk_event_notify(struct ufs_hba *hba,
 		if (evt == UFS_EVT_WL_SUSP_ERR)
 			ufsf_resume(ufs_mtk_get_ufsf(hba), true);
 	}
+#endif
 #endif
 	/* Print details of UIC Errors */
 	if (evt <= UFS_EVT_DME_ERR) {
@@ -3603,7 +3614,7 @@ static const struct ufs_hba_variant_ops ufs_hba_mtk_vops = {
 #endif
 };
 
-#if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFSFEATURE) && !defined(CONFIG_UFS31_HID)
 static void ufs_samsung_register_hooks(void)
 {
 	register_trace_android_vh_ufs_compl_command(ufs_vh_compl_command, NULL);
@@ -3710,10 +3721,15 @@ skip_phy:
 		regulator_set_mode((hba->vreg_info.vccq2)->reg,
 				REGULATOR_MODE_NORMAL);
 
+#if defined(CONFIG_UFSFEATURE) && defined(CONFIG_UFS31_HID)
+	ufs_samsung_register_hooks();
+	ufs_host_exception_event_hook(hba);
+#endif
+
 out:
 	of_node_put(phy_node);
 
-#if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFSFEATURE) && !defined(CONFIG_UFS31_HID)
 	/* Register hook for Samsung feature */
 	if (IS_SAMSUNG_DEVICE(storage_mfrid) || IS_MICRON_DEVICE(storage_mfrid)
 #if defined(CONFIG_KIOXIA_UFSHID)
@@ -3736,12 +3752,15 @@ out:
 static int ufs_mtk_remove(struct platform_device *pdev)
 {
 	struct ufs_hba *hba = platform_get_drvdata(pdev);
+#if defined(CONFIG_UFSFEATURE) && defined(CONFIG_UFS31_HID)
+	ufsf_remove(ufs_mtk_get_ufsf(hba));
+#endif
 
 	pm_runtime_get_sync(&(pdev)->dev);
 
 	ufs_mtk_remove_sysfs(hba);
 
-#if defined(CONFIG_UFSFEATURE)
+#if defined(CONFIG_UFSFEATURE) && !defined(CONFIG_UFS31_HID)
 	if (IS_SAMSUNG_DEVICE(storage_mfrid) || IS_MICRON_DEVICE(storage_mfrid)
 #if defined(CONFIG_KIOXIA_UFSHID)
 		|| IS_TOSHIBA_DEVICE(storage_mfrid)

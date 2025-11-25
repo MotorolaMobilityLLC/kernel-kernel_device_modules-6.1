@@ -7,6 +7,9 @@ ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/
 ifeq ($(CONFIG_UFSHID_V3),y)
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/v3
 endif
+ifeq ($(CONFIG_UFS31_HID),y)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/UFS31_HID
+endif
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/vendor/
 
 # must after -I$(DEVICE_MODULES_PATH)/drivers/ufs/
@@ -28,8 +31,13 @@ ifeq ($(CONFIG_UFSHID_V3),y)
 ufs-mediatek-mod-$(CONFIG_UFSFEATURE)           += ../v3/ufsfeature.o ufsfeature-mimic.o
 ufs-mediatek-mod-$(CONFIG_UFSHID_V3)           += ../v3/ufshid.o
 else
+ifeq ($(CONFIG_UFS31_HID),y)
+ufs-mediatek-mod-$(CONFIG_UFSFEATURE)           += ../UFS31_HID/ufsfeature.o ../UFS31_HID/ufsfeature-mimic.o
+ufs-mediatek-mod-$(CONFIG_UFSHID)               += ../UFS31_HID/ufshid.o
+else
 ufs-mediatek-mod-$(CONFIG_UFSFEATURE)           += ufsfeature.o ufsfeature-mimic.o
 ufs-mediatek-mod-$(CONFIG_UFSHID)               += ufshid.o
+endif
 endif
 ufs-mediatek-mod-$(CONFIG_SCSI_SKHID)           += ufs-manual-gc.o
 ufs-mediatek-mod-$(CONFIG_FSCRYPT_WRAPED_KEY_MODE_SUPPORT) += ../ufshcd-moto-crypto.o
@@ -44,8 +52,13 @@ ifeq ($(CONFIG_UFSHID_V3),y)
 ufs-mediatek-mod-ise-$(CONFIG_UFSFEATURE)           += ../v3/ufsfeature.o ufsfeature-mimic.o
 ufs-mediatek-mod-ise-$(CONFIG_UFSHID)               += ../v3/ufshid.o
 else
+ifeq ($(CONFIG_UFS31_HID),y)
+ufs-mediatek-mod-ise-$(CONFIG_UFSFEATURE)            += ../UFS31_HID/ufsfeature.o ../UFS31_HID/ufsfeature-mimic.o
+ufs-mediatek-mod-ise-$(CONFIG_UFSHID)               += ../UFS31_HID/ufshid.o
+else
 ufs-mediatek-mod-ise-$(CONFIG_UFSFEATURE)           += ufsfeature.o ufsfeature-mimic.o
 ufs-mediatek-mod-ise-$(CONFIG_UFSHID)               += ufshid.o
+endif
 endif
 ufs-mediatek-mod-ise-$(CONFIG_SCSI_SKHID)           += ufs-manual-gc.o
 ufs-mediatek-mod-ise-$(CONFIG_FSCRYPT_WRAPED_KEY_MODE_SUPPORT) += ../ufshcd-moto-crypto.o

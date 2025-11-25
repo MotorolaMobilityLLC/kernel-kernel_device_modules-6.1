@@ -20,7 +20,11 @@
 #if defined(CONFIG_UFSHID_V3)
 #include "v3/ufsfeature.h"
 #else
+#if defined(CONFIG_UFS31_HID)
+#include "UFS31_HID/ufsfeature.h"
+#else
 #include "vendor/ufsfeature.h"
+#endif
 #endif
 #endif
 
