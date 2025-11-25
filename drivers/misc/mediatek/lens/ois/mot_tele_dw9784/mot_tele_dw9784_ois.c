@@ -1353,7 +1353,7 @@ static int dw9784_power_off(struct dw9784_device *dw9784)
 			ret = regulator_disable(dw9784->ldo[i]);
 			if (ret < 0)
 				LOG_INF("cannot enable %d regulator\n", i);
-			usleep_range(3000, 3100);
+			usleep_range(4000, 4100);
 		}
 	}
 #else
@@ -1425,7 +1425,7 @@ static int dw9784_power_on(struct dw9784_device *dw9784)
 			ret = regulator_enable(dw9784->ldo[i]);
 			if (ret < 0)
 				LOG_INF("cannot enable %d regulator\n", i);
-			usleep_range(3000, 3100);
+			usleep_range(4000, 4100);
 		}
 	}
 #else

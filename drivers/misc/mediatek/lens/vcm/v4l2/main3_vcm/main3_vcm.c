@@ -380,7 +380,7 @@ static int main3_vcm_power_off(struct main3_vcm_device *main3_vcm)
 			ret = regulator_disable(main3_vcm->ldo[i]);
 			if (ret < 0)
 				LOG_INF("cannot disable %d regulator\n", i);
-			usleep_range(3000, 3100);
+			usleep_range(4000, 4100);
 		}
 	}
 #else
@@ -421,7 +421,7 @@ static int main3_vcm_power_on(struct main3_vcm_device *main3_vcm)
 			ret = regulator_enable(main3_vcm->ldo[i]);
 			if (ret < 0)
 				LOG_INF("cannot enable %d regulator\n", i);
-			usleep_range(3000, 3100);
+			usleep_range(4000, 4100);
 		}
 	}
 #else
