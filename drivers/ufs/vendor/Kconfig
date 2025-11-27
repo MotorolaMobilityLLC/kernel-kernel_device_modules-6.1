@@ -28,6 +28,12 @@ config MICRON_UFSHID
 	help
 	  Micron UFS HID Feature Enable
 
+config MICRON_UFS31_HID
+	bool "Micron UFS Host Initiated Defrag support"
+	depends on SCSI_UFSHCD && UFSFEATURE && UFS31_HID
+	help
+	  Micron UFS HID Feature Enable
+
 config KIOXIA_UFSHID
 	bool "Kioxia UFS Host Initiated Defrag support"
 	depends on SCSI_UFSHCD && UFSFEATURE
