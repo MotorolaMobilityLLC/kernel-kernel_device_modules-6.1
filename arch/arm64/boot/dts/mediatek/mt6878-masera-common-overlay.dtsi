@@ -327,7 +327,7 @@
 		reset-gpio = <&pio 37 0>;
 		irq-gpio = <&pio 38 0>;
 		sync-load = <1>;
-		sound-channel = <2>;
+		sound-channel = <0>;
 		re-min = <1000>;
 		re-max= <40000>;
 		status = "okay";
