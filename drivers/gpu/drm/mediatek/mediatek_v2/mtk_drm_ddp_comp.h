@@ -722,6 +722,12 @@ enum mtk_ddp_io_cmd {
 
 	DSI_PANEL_CE_SET,
 	DSI_PANEL_CE_GET,
+
+	PANEL_PCD_ENABLE,
+	PANEL_PCD_STATUS_GET,
+	//PANEL_PCD_STATUS_SET,
+	PANEL_CHECK_PCD_READ_VALID,
+	PANEL_PCD_REG_VALUE_PARSE,
 };
 
 enum mtk_ddp_comp_apsrc_crtc_id {

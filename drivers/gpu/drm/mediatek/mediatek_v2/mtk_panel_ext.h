@@ -24,6 +24,7 @@
 #define MAX_DYN_CMD_NUM 20
 #define MAX_TX_CMD_NUM_PACK 64
 #define MAX_MODE_SWITCH_CMD_NUM 20
+#define MAX_PCD_CMD_NUM 5
 
 #define DRM_DISPLAY_NAME_LEN 128
 #define PAGE_MAX_NUM 5
@@ -516,6 +517,18 @@ enum panel_hbm_type {
 	HBM_MODE_DCS_I2C,
 };
 
+struct pcd_check_params {
+	//unsigned int pcd_value_pass_max;
+	//unsigned int pcd_value_pass_min;
+	bool check_en;
+	unsigned int reg_rlen;
+	unsigned int reg;
+	unsigned int reg_read_cmd_table_size;
+	struct mtk_panel_para_table reg_read_cmd_table[MAX_PCD_CMD_NUM];
+	unsigned int reg_read_delay_ms;
+	//unsigned int check_interval_in_mins;
+	//unsigned int retry_count;
+};
 
 struct mtk_panel_params {
 	unsigned int change_fps_by_vfp_send_cmd;
@@ -622,6 +635,7 @@ struct mtk_panel_params {
 	bool lcm_support_ce;
 	int panel_pcd_reg;
 	int panel_pcd_reg_mask;
+	struct pcd_check_params pcd_params;
 
 	int ovl_wcg_for_moto_colormode;
 	bool hs_read_bta_with_hsclk;
@@ -783,6 +797,13 @@ struct mtk_panel_funcs {
 			    dcs_grp_write_gce cb, void *handle, int en);
 	int (*panel_pcd_get)(struct drm_panel *panel, int *state);
 	int (*panel_hbm_waitfor_fps_valid)(struct drm_panel *panel, unsigned int timeout_ms);
+
+	int (*panel_pcd_status_get)(struct drm_panel *panel, int *status);
+	//int (*panel_pcd_status_set)(struct drm_panel *panel, int status)
+	bool (*panel_check_pcd_read_valid)(struct drm_panel *panel, bool force_get);
+	int (*panel_pcd_reg_value_parse)(struct drm_panel *panel, unsigned int *reg_value);
+	int (*panel_pcd_enable_cmdq)(struct drm_panel *panel, void *dsi_drv,
+			    dcs_grp_write_gce cb, void *handle, bool en);
 };
 
 void mtk_panel_init(struct mtk_panel_ctx *ctx);

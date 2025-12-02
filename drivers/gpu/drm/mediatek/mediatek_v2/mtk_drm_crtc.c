@@ -2447,6 +2447,134 @@ int mtk_drm_crtc_set_panel_feature(struct drm_crtc *crtc, struct panel_param_inf
 	return ret;
 }
 
+static int mtk_drm_crtc_pcd_enable(struct drm_crtc *crtc, bool pcd_enable)
+{
+	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
+	struct mtk_panel_params *panel_ext = mtk_drm_get_lcm_ext_params(crtc);
+	struct mtk_ddp_comp *comp = mtk_ddp_comp_request_output(mtk_crtc);
+	struct cmdq_pkt *cmdq_handle;
+	struct cmdq_client *client;
+	bool is_frame_mode;
+	int ret = 0;
+
+	if (!mtk_drm_lcm_is_connect(mtk_crtc)) {
+		DDPMSG("%s: lcm is not connected, skip\n", __func__);
+		return 0;
+	}
+
+	if (!(comp && comp->funcs && comp->funcs->io_cmd))
+		return -EINVAL;
+
+	DDP_MUTEX_LOCK(&mtk_crtc->lock, __func__, __LINE__);
+
+	if (!(mtk_crtc->enabled)) {
+		DDPMSG("%s: skip, slept\n", __func__);
+		DDP_MUTEX_UNLOCK(&mtk_crtc->lock, __func__, __LINE__);
+		return -EINVAL;
+	}
+
+	mtk_drm_idlemgr_kick(__func__, crtc, 0);
+
+	is_frame_mode = mtk_crtc_is_frame_trigger_mode(&mtk_crtc->base);
+
+	client = (is_frame_mode) ? mtk_crtc->gce_obj.client[CLIENT_CFG] :
+				mtk_crtc->gce_obj.client[CLIENT_DSI_CFG];
+	cmdq_handle =
+		cmdq_pkt_create(client);
+
+	mtk_crtc_wait_frame_done(mtk_crtc, cmdq_handle, DDP_FIRST_PATH, 0);
+
+	if (is_frame_mode) {
+		cmdq_pkt_clear_event(cmdq_handle,
+				mtk_crtc->gce_obj.event[EVENT_STREAM_BLOCK]);
+		cmdq_pkt_wfe(cmdq_handle,
+				mtk_crtc->gce_obj.event[EVENT_CABC_EOF]);
+	}
+
+	ret = comp->funcs->io_cmd(comp, cmdq_handle, PANEL_PCD_ENABLE, &pcd_enable);
+
+	if (is_frame_mode) {
+		if ((panel_ext) && (panel_ext->te_delay)) {
+			cmdq_pkt_wfe(cmdq_handle, mtk_crtc->gce_obj.event[EVENT_TE]);
+			DDPMSG("%s :wait for TE!\n", __func__);
+		}
+
+		cmdq_pkt_set_event(cmdq_handle,
+				mtk_crtc->gce_obj.event[EVENT_CABC_EOF]);
+		cmdq_pkt_set_event(cmdq_handle,
+				mtk_crtc->gce_obj.event[EVENT_STREAM_BLOCK]);
+	}
+
+	if (ret < 0) {
+		DDPMSG("%s to %d, failed!\n", __func__, pcd_enable);
+	} else {
+		cmdq_pkt_flush(cmdq_handle);
+		DDPMSG("%s to %d, success!\n", __func__, pcd_enable);
+	}
+	cmdq_pkt_destroy(cmdq_handle);
+	DDP_MUTEX_UNLOCK(&mtk_crtc->lock, __func__, __LINE__);
+	return ret;
+}
+
+static bool mtk_drm_crtc_check_pcd_read_valid(struct drm_crtc *crtc, int force_get)
+{
+	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
+	struct mtk_ddp_comp *comp = mtk_ddp_comp_request_output(mtk_crtc);
+	bool pcd_read_valid = FALSE;
+
+	DDP_MUTEX_LOCK(&mtk_crtc->lock, __func__, __LINE__);
+	if (comp && comp->funcs && comp->funcs->io_cmd)
+		pcd_read_valid = comp->funcs->io_cmd(comp, NULL, PANEL_CHECK_PCD_READ_VALID, &force_get);
+	DDP_MUTEX_UNLOCK(&mtk_crtc->lock, __func__, __LINE__);
+	return pcd_read_valid;
+}
+
+extern int mtk_read_ddic_pcd_value(int dsi_index, unsigned int *panel_value, struct mtk_panel_para_table *pcd_cmd, int pcd_cmd_count, int reg, int len);
+int mtk_drm_crtc_pcd_reg_read(struct drm_crtc *crtc, int force_get, unsigned int *pcd_value)
+{
+	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
+	struct mtk_ddp_comp *output_comp = mtk_ddp_comp_request_output(mtk_crtc);
+	struct mtk_dsi *dsi = container_of(output_comp, struct mtk_dsi, ddp_comp);
+	int ret = 0;
+
+	struct mtk_panel_para_table *pcd_cmd = NULL;
+	int pcd_cmd_count, reg, reg_rlen, reg_read_delay_ms, dsi_index;
+
+	if(!dsi->ext->params->pcd_params.check_en) return ret;
+
+	pcd_cmd_count = dsi->ext->params->pcd_params.reg_read_cmd_table_size;
+	reg = dsi->ext->params->pcd_params.reg;
+	reg_rlen = dsi->ext->params->pcd_params.reg_rlen;
+	pcd_cmd = dsi->ext->params->pcd_params.reg_read_cmd_table;
+	reg_read_delay_ms = dsi->ext->params->pcd_params.reg_read_delay_ms;
+	if (output_comp->id == DDP_COMPONENT_DSI1) dsi_index = 1;
+	else dsi_index = 0;
+
+	if(mtk_drm_crtc_check_pcd_read_valid(crtc, force_get)) {
+		mtk_drm_crtc_pcd_enable(crtc, 1);
+		usleep_range(reg_read_delay_ms*1000, reg_read_delay_ms*1000 + 10);
+		ret = mtk_read_ddic_pcd_value(dsi_index, pcd_value, pcd_cmd, pcd_cmd_count, reg, reg_rlen);
+		mtk_drm_crtc_pcd_enable(crtc, 0);
+	}
+
+	return ret;
+}
+
+int mtk_drm_crtc_check_panel_pcd(struct drm_crtc *crtc, int force_get)
+{
+	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
+	struct mtk_ddp_comp *output_comp = mtk_ddp_comp_request_output(mtk_crtc);
+	int ret = 0;
+
+	unsigned int pcd_value[10]={0};
+	ret = mtk_drm_crtc_pcd_reg_read(crtc, force_get, pcd_value);
+	if(ret) {
+			output_comp->funcs->io_cmd(output_comp, NULL, PANEL_PCD_REG_VALUE_PARSE, pcd_value);
+	}
+
+	return !ret;
+}
+
 int mtk_drm_crtc_hbm_wait(struct drm_crtc *crtc, bool en)
 {
 	struct mtk_panel_params *panel_ext = mtk_drm_get_lcm_ext_params(crtc);

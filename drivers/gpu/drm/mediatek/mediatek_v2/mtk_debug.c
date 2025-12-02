@@ -6441,6 +6441,81 @@ done:
 	return ret_dlen;
 }
 
+int mtk_read_ddic_pcd_value(int dsi_index, unsigned int *panel_value, struct mtk_panel_para_table *pcd_cmd, int pcd_cmd_count, int reg, int len)
+{
+	struct mtk_ddic_dsi_msg *cmd_msg =
+		vmalloc(sizeof(struct mtk_ddic_dsi_msg));
+	u8 tx[10] = {0};
+	int i,k;
+	unsigned int ret_dlen = 0;
+	int ret=0;
+	int dsi_read_max = 8;	//MTK platform only support 10 byte each read.
+	u8 *para_list = NULL;
+
+	if ((!cmd_msg) || (!panel_value)) {
+		DDPPR_ERR("cmd msg  or panel_value is NULL\n");
+		return ret_dlen;
+	}
+
+	memset(cmd_msg, 0, sizeof(struct mtk_ddic_dsi_msg));
+
+	cmd_msg->rx_buf[0] = kmalloc(32 * sizeof(unsigned char), GFP_ATOMIC);
+	if (!cmd_msg->rx_buf[0]) {
+		DDPPR_ERR("cmd msg rx_buf is NULL\n");
+		goto done;
+	}
+
+	if (pcd_cmd_count && pcd_cmd) {
+		for(k = 0; k < pcd_cmd_count; k++) {
+			cmd_msg->channel = 0;
+			cmd_msg->flags |= MIPI_DSI_MSG_USE_LPM;
+			cmd_msg->tx_cmd_num = pcd_cmd_count;
+			cmd_msg->type[0] = 0x39;
+			para_list = pcd_cmd[k].para_list;
+			for(i = 0; i < pcd_cmd[k].count; i++) {
+				pr_info("%s: (%d, %d) = 0x%x\n", __func__, k, i, para_list[i]);
+			}
+			cmd_msg->tx_buf[k] = para_list;
+			cmd_msg->tx_len[k] = pcd_cmd[k].count;
+		}
+		ret = mtk_ddic_dsi_send_cmd_dual_panel(dsi_index, cmd_msg, true);
+		if (ret != 0) {
+			DDPPR_ERR("mtk_ddic_dsi_send_cmd_dual_panel error\n");
+			goto  dsi_error;
+		}
+	}
+
+	/* Read 0x0A = 0x1C */
+	cmd_msg->channel = 0;
+	cmd_msg->flags = 0;
+	cmd_msg->tx_cmd_num = 1;
+	cmd_msg->type[0] = 0x06;
+	tx[0] = reg;
+	cmd_msg->tx_buf[0] = tx;
+	cmd_msg->tx_len[0] = 1;
+
+	cmd_msg->rx_cmd_num = 1;
+	if(len > dsi_read_max)
+		cmd_msg->rx_len[0] = dsi_read_max;
+	else
+		cmd_msg->rx_len[0] = len;
+
+	ret = mtk_ddic_dsi_read_cmd_dual_panel(dsi_index, cmd_msg);
+	if (ret != 0) {
+		DDPPR_ERR("%s error\n", __func__);
+		goto  dsi_error;
+	}
+
+	ret_dlen = cmd_msg->rx_len[0];
+	memcpy(&panel_value[0], cmd_msg->rx_buf[0], ret_dlen);
+
+dsi_error:
+	kfree(cmd_msg->rx_buf[0]);
+done:
+	vfree(cmd_msg);
+	return ret_dlen;
+}
+
 int ddic_dsi_read_1reg_cmd(int reg, char *rx_buf)
 {
 	unsigned int j = 0;

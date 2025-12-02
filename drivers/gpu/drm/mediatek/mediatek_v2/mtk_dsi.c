@@ -4383,6 +4383,48 @@ static ssize_t panelPcdValue_show(struct device *device,
 	return written;
 }
 
+static ssize_t panelHwStatus_show(struct device *device,
+	struct device_attribute *attr, char *buf)
+{
+	struct drm_connector *connector = dev_get_drvdata(device);
+	struct mtk_dsi *dsi = connector_to_dsi(connector);
+	int written = 0;
+	int state;
+
+	if (dsi && dsi->ext && dsi->ext->funcs->panel_pcd_status_get) {
+		dsi->ext->funcs->panel_pcd_status_get(dsi->panel, &state);
+		mutex_lock(&connector->dev->mode_config.mutex);
+		written = snprintf(buf, PAGE_SIZE, "%d\n", state);
+		mutex_unlock(&connector->dev->mode_config.mutex);
+	} else
+		written = snprintf(buf, PAGE_SIZE, "%s\n", "Invalid");
+	return written;
+}
+
+
+extern int mtk_drm_crtc_pcd_reg_read(struct drm_crtc *crtc, int force_get, unsigned int *pcd_value);
+extern int mtk_drm_crtc_check_panel_pcd(struct drm_crtc *crtc, int force_get);
+static ssize_t panelPcdRegValue_show(struct device *device,
+	struct device_attribute *attr, char *buf)
+{
+	struct drm_connector *connector = dev_get_drvdata(device);
+	struct mtk_dsi *dsi = connector_to_dsi(connector);
+	struct drm_crtc *crtc = dsi->encoder.crtc;
+	int written = 0;
+	int rc;
+	unsigned int pcd_reg_val[10] = {0};
+
+	rc = mtk_drm_crtc_pcd_reg_read(crtc, true, pcd_reg_val);
+	if (rc) {
+		mutex_lock(&connector->dev->mode_config.mutex);
+		written = snprintf(buf, PAGE_SIZE, "0x%02x\n", pcd_reg_val[0]);
+		mutex_unlock(&connector->dev->mode_config.mutex);
+	} else {
+		written = snprintf(buf, PAGE_SIZE, "%s\n", "Invalid");
+	}
+	return written;
+}
+
 static DEVICE_ATTR_RO(panelVer);
 static DEVICE_ATTR_RO(panelName);
 static DEVICE_ATTR_RO(panelSupplier);
@@ -4390,6 +4432,8 @@ static DEVICE_ATTR_RO(panelCellId);
 static DEVICE_ATTR_RO(panelDC);
 static DEVICE_ATTR_RW(panelPcdCheck);
 static DEVICE_ATTR_RO(panelPcdValue);
+static DEVICE_ATTR_RO(panelHwStatus);
+static DEVICE_ATTR_RO(panelPcdRegValue);
 
 static const struct attribute *conn_panel_attrs[] = {
 	&dev_attr_panelVer.attr,
@@ -4399,6 +4443,8 @@ static const struct attribute *conn_panel_attrs[] = {
 	&dev_attr_panelDC.attr,
 	&dev_attr_panelPcdCheck.attr,
 	&dev_attr_panelPcdValue.attr,
+	&dev_attr_panelHwStatus.attr,
+	&dev_attr_panelPcdRegValue.attr,
 	NULL
 };
 
@@ -11958,8 +12004,53 @@ static int mtk_dsi_io_cmd(struct mtk_ddp_comp *comp, struct cmdq_pkt *handle,
 			break;
 
 		panel_ext->funcs->panel_hbm_waitfor_fps_valid(dsi->panel, *(unsigned int *)params);
-	}
 		break;
+	}
+
+	case PANEL_PCD_ENABLE:
+	{
+		panel_ext = mtk_dsi_get_panel_ext(comp);
+		if (!(panel_ext && panel_ext->funcs &&
+		      panel_ext->funcs->panel_pcd_enable_cmdq))
+			break;
+
+		panel_ext->funcs->panel_pcd_enable_cmdq(dsi->panel, dsi,
+					       mipi_dsi_dcs_grp_write_gce, handle,
+					       *(bool *)params);
+		break;
+	}
+
+	case PANEL_PCD_STATUS_GET:
+	{
+		panel_ext = mtk_dsi_get_panel_ext(comp);
+		if (!(panel_ext && panel_ext->funcs &&
+		      panel_ext->funcs->panel_pcd_status_get))
+			break;
+
+		panel_ext->funcs->panel_pcd_status_get(dsi->panel, (int *)params);
+		break;
+	}
+
+	case PANEL_CHECK_PCD_READ_VALID:
+	{
+		panel_ext = mtk_dsi_get_panel_ext(comp);
+		if (!(panel_ext && panel_ext->funcs &&
+		      panel_ext->funcs->panel_check_pcd_read_valid))
+			break;
+
+		return panel_ext->funcs->panel_check_pcd_read_valid(dsi->panel, *(bool *)params);
+	}
+
+	case PANEL_PCD_REG_VALUE_PARSE:
+	{
+		panel_ext = mtk_dsi_get_panel_ext(comp);
+		if (!(panel_ext && panel_ext->funcs &&
+		      panel_ext->funcs->panel_pcd_reg_value_parse))
+			break;
+
+		panel_ext->funcs->panel_pcd_reg_value_parse(dsi->panel, (unsigned int*)params);
+		break;
+	}
 
 	default:
 		break;
