@@ -6233,7 +6233,71 @@ int mtk_disp_ioctl_debug_log_switch(struct drm_device *dev, void *data,
 	return 0;
 }
 
-int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offset_reg, int offset, int len)
+int mtk_debug_update_esd_chk(struct drm_crtc *crtc, unsigned int esd_en)
+{
+	struct mtk_drm_crtc *mtk_crtc;
+	struct mtk_drm_esd_ctx *esd_ctx;
+	int ret = 0;
+
+	if (!crtc) {
+		DDPMSG("%s: crtc null, skip\n", __func__);
+		return 0;
+	}
+
+	mtk_crtc = to_mtk_crtc(crtc);
+	esd_ctx = mtk_crtc->esd_ctx;
+	if (esd_ctx != NULL) {
+		esd_ctx->chk_en = esd_en;
+		DDPMSG("%s: set esd_check_en to %d\n", __func__, esd_en);
+		ret = 1;
+	} else
+		DDPMSG("%s: esd_ctx null, skip\n", __func__);
+
+	return ret;
+}
+
+int mtk_debug_send_page_cmds(struct mtk_ddic_dsi_msg *cmd_msg, unsigned char (*p_table)[PAGE_CMDS_LEN]) {
+	int i, j, n;
+	int ret = 0;
+	u8 tx[10] = {0};
+	u8 tx_max;
+
+	for (n = 0 ; n < PAGE_MAX_NUM ; n++) {
+		if (p_table[n][0] == 0)
+			break;
+
+		cmd_msg->tx_cmd_num = 1;
+		cmd_msg->type[0] = p_table[n][0];
+		cmd_msg->tx_len[0] = p_table[n][1];
+
+		tx_max = sizeof(tx)/sizeof(tx[0]);
+		if (cmd_msg->tx_len[0] > tx_max) {
+			DDPMSG("page len %d exceed max len:%d\n", (int)cmd_msg->tx_len[0], tx_max);
+			break;
+		}
+
+		memcpy(tx, &p_table[n][2], cmd_msg->tx_len[0]);
+		cmd_msg->tx_buf[0] = tx;
+
+		DDPMSG("send lcm tx_cmd_num:%d\n", (int)cmd_msg->tx_cmd_num);
+		for (i = 0; i < (int)cmd_msg->tx_cmd_num; i++) {
+			DDPMSG("send lcm tx_len[%d]=%d\n",
+				i, (int)cmd_msg->tx_len[i]);
+			for (j = 0; j < (int)cmd_msg->tx_len[i]; j++) {
+				DDPMSG(
+					"page: send lcm type[%d]=0x%x, tx_buf[%d]--byte:%d,val:0x%x\n",
+					i, cmd_msg->type[i], i, j,
+					*(char *)(cmd_msg->tx_buf[i] + j));
+			}
+		}
+
+		ret = mtk_ddic_dsi_send_cmd(cmd_msg, true);
+	}
+
+	return ret;
+}
+
+int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid,  struct mtk_panel_params *params)
 {
 	struct mtk_ddic_dsi_msg *cmd_msg =
 		vmalloc(sizeof(struct mtk_ddic_dsi_msg));
@@ -6243,6 +6307,12 @@ int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offs
 	int ret=0;
 	int dsi_read_max = 8;	//MTK platform only support 10 byte each read.
 	int dsi_read_pkg;
+	unsigned char temp_page_read_table[PAGE_MAX_NUM][PAGE_CMDS_LEN];
+
+	int reg = params->panel_cellid_reg;
+	int offset_reg = params->panel_cellid_offset_reg;
+	int offset = params->panel_cellid_offset;
+	int len = params->panel_cellid_len;
 
 	if (!cmd_msg) {
 		DDPPR_ERR("cmd msg is NULL\n");
@@ -6258,6 +6328,10 @@ int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offs
 		goto  done;
 	}
 
+	if (params->panel_cellid_read_max && params->panel_cellid_read_max < 8) {
+		dsi_read_max = params->panel_cellid_read_max;
+		DDPMSG("set lcm dsi_read_max:%d\n", dsi_read_max);
+	}
 
 	dsi_read_pkg = len/dsi_read_max;
 	if(len%dsi_read_max)
@@ -6267,29 +6341,54 @@ int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offs
 	for(k = 0; k < dsi_read_pkg; k++) {
 		cmd_msg->channel = 0;
 		cmd_msg->flags |= MIPI_DSI_MSG_USE_LPM;
-		cmd_msg->tx_cmd_num = 1;
-		cmd_msg->type[0] = 0x15;
-		tx[0] = offset_reg;
-		tx[1] = offset + dsi_read_max*k;
-		cmd_msg->tx_buf[0] = tx;
-		cmd_msg->tx_len[0] = 2;
+		if (params->panel_cellid_offset_reg) {
+			cmd_msg->tx_cmd_num = 1;
+			cmd_msg->type[0] = 0x15;
+			tx[0] = offset_reg;
+			tx[1] = offset + dsi_read_max*k;
+			cmd_msg->tx_buf[0] = tx;
+			cmd_msg->tx_len[0] = 2;
 
-		DDPMSG("send lcm tx_cmd_num:%d\n", (int)cmd_msg->tx_cmd_num);
-		for (i = 0; i < (int)cmd_msg->tx_cmd_num; i++) {
-			DDPMSG("send lcm tx_len[%d]=%d\n",
-				i, (int)cmd_msg->tx_len[i]);
-			for (j = 0; j < (int)cmd_msg->tx_len[i]; j++) {
-				DDPMSG(
-					"send lcm type[%d]=0x%x, tx_buf[%d]--byte:%d,val:0x%x\n",
-					i, cmd_msg->type[i], i, j,
-					*(char *)(cmd_msg->tx_buf[i] + j));
+			DDPMSG("send lcm tx_cmd_num:%d\n", (int)cmd_msg->tx_cmd_num);
+			for (i = 0; i < (int)cmd_msg->tx_cmd_num; i++) {
+				DDPMSG("send lcm tx_len[%d]=%d\n",
+					i, (int)cmd_msg->tx_len[i]);
+				for (j = 0; j < (int)cmd_msg->tx_len[i]; j++) {
+					DDPMSG(
+						"send lcm type[%d]=0x%x, tx_buf[%d]--byte:%d,val:0x%x\n",
+						i, cmd_msg->type[i], i, j,
+						*(char *)(cmd_msg->tx_buf[i] + j));
+				}
 			}
-		}
 
-		ret = mtk_ddic_dsi_send_cmd_dual_panel(dsi_index, cmd_msg, true);
-		if (ret != 0) {
-			DDPPR_ERR("mtk_ddic_dsi_send_cmd_dual_panel error\n");
-			goto  dsi_error;
+			ret = mtk_ddic_dsi_send_cmd_dual_panel(dsi_index, cmd_msg, true);
+			if (ret != 0) {
+				DDPPR_ERR("mtk_ddic_dsi_send_cmd_dual_panel error\n");
+				goto  dsi_error;
+			}
+		} else {
+			if (params->page_pre_table[0][0]) {
+				if (!k || params->page_cmd_always) {
+					//set page cmds
+					ret = mtk_debug_send_page_cmds(cmd_msg, params->page_pre_table);
+					if (ret != 0) {
+						DDPPR_ERR("mtk_ddic_dsi_send_cmd error\n");
+						goto  dsi_error;
+					}
+				}
+				//This reg needs the corresponding value written before each read
+				if (params->page_read_table[0][0]) {
+					memcpy(temp_page_read_table, params->page_read_table, sizeof(temp_page_read_table));
+					if (params->page_read_table[1][4]) {
+						temp_page_read_table[1][4] += k;
+						ret = mtk_debug_send_page_cmds(cmd_msg, temp_page_read_table);
+					}
+					if (ret != 0) {
+						DDPPR_ERR("mtk_ddic_dsi_send_cmd error\n");
+						goto  dsi_error;
+					}
+				}
+			}
 		}
 
 		/* Read 0x0A = 0x1C */
@@ -6328,6 +6427,10 @@ int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offs
 		memcpy(&cellid[dsi_read_max*k], cmd_msg->rx_buf[0], ret_dlen);
 
 		len -= ret_dlen;
+	}
+
+	if (params->page_post_table[0][0]) {
+		ret = mtk_debug_send_page_cmds(cmd_msg, params->page_post_table);
 	}
 
 dsi_error:

@@ -4188,38 +4188,44 @@ static ssize_t panelSupplier_show(struct device *device,
 	return written;
 }
 
-
-extern int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, int reg, int offset_reg, int offset, int len);
+extern int mtk_debug_update_esd_chk(struct drm_crtc *crtc, unsigned int esd_en);
+extern int mtk_read_ddic_cellid(int dsi_index, unsigned char *cellid, struct mtk_panel_params *params);
 static ssize_t panelCellId_show(struct device *device,
 			struct device_attribute *attr,
 			char *buf)
 {
 	struct drm_connector *connector = dev_get_drvdata(device);
 	struct mtk_dsi *dsi = connector_to_dsi(connector);
-	int reg_addr = 0;
-	int offset_reg_addr = 0;
-	int offset = 0;
-	int len = 0;
-
 	int written = 0, ret;
 	unsigned char cellid[32];
 	int dsi_index = 0;
+	int esd_recover = 0;
 
-	if (dsi && dsi->ext && dsi->ext->params) {
-		reg_addr = dsi->ext->params->panel_cellid_reg;
-		offset_reg_addr = dsi->ext->params->panel_cellid_offset_reg;
-		offset = dsi->ext->params->panel_cellid_offset;
-		len = dsi->ext->params->panel_cellid_len;
+	if (dsi && dsi->ext && dsi->ext->params
+		&& dsi->ext->params->panel_cellid_len) {
+		if (dsi->ext->params->panel_cellid_len > sizeof(cellid)) {
+			DDPPR_ERR("%s: cellid len exceed max size %lu\n", __func__, sizeof(cellid));
+			return 0;
+		}
+
+		if (dsi->ext->params->panel_cellid_esd_dis) {
+			if (mtk_debug_update_esd_chk(dsi->encoder.crtc, 0)) {
+				DDPMSG("%s: Disable esd check beofre read cellid\n", __func__);
+				esd_recover = 1;
+			}
+		}
 		if (dsi->ddp_comp.id == DDP_COMPONENT_DSI1) dsi_index = 1;
-		DDPMSG("houdz reg_addr 0x%x offset_reg_addr 0x%x offset 0x%x len 0x%x dsi_index 0x%x\n", reg_addr, offset_reg_addr, offset, len, dsi_index);
-	}
 
-	if(reg_addr && offset_reg_addr && len && len<32) {
-		memset(cellid, 0, 32);
+		memset(cellid, 0, sizeof(cellid));
 
-		ret = mtk_read_ddic_cellid(dsi_index, cellid, reg_addr, offset_reg_addr, offset, len);
+		ret = mtk_read_ddic_cellid(dsi_index, cellid, dsi->ext->params);
 		if(ret) {
 			written = snprintf(buf, PAGE_SIZE, "%s\n", cellid);
+		}
+
+		if (esd_recover) {
+			mtk_debug_update_esd_chk(dsi->encoder.crtc, 1);
+			DDPMSG("%s: Enable esd check after read cellid\n", __func__);
 		}
 	}
 

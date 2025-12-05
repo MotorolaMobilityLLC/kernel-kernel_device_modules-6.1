@@ -26,6 +26,8 @@
 #define MAX_MODE_SWITCH_CMD_NUM 20
 
 #define DRM_DISPLAY_NAME_LEN 128
+#define PAGE_MAX_NUM 5
+#define PAGE_CMDS_LEN 6
 
 #define BRIGHTNESS_HBM_ON		0xFFFFFFFE
 #define BRIGHTNESS_HBM_OFF		(BRIGHTNESS_HBM_ON - 1)
@@ -605,6 +607,12 @@ struct mtk_panel_params {
 	int panel_cellid_offset_reg;
 	int panel_cellid_offset;
 	int panel_cellid_len;
+	int panel_cellid_read_max;
+	int panel_cellid_esd_dis;
+	int page_cmd_always;
+	unsigned char page_pre_table[PAGE_MAX_NUM][PAGE_CMDS_LEN];
+	unsigned char page_read_table[PAGE_MAX_NUM][PAGE_CMDS_LEN];
+	unsigned char page_post_table[PAGE_MAX_NUM][PAGE_CMDS_LEN];
 
 	bool check_panel_feature;
 
