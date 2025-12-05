@@ -210,8 +210,7 @@
 		uirbat_pull_up_r_full = <24000>;/*24k*/
 
 		latest_fw_version = [01 02 08 52 32];
-		mmi,batt-ids-map = "ATLRM52NVT","03",
-				   "COSRM52COS","02";
+		mmi,batt-ids-map = "ATLSB50NVT","00";
 		nfg,support_ifc;
 	};
 
