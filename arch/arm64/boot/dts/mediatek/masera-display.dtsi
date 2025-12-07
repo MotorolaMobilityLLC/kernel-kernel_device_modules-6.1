@@ -154,7 +154,7 @@
 	backlight {
 		/delete-property/ max-hw-brightness;
 		/delete-property/ max-brightness;
-		max-brightness = <16380>;
-		max-hw-brightness = <16380>;
+		max-brightness = <15930>;
+		max-hw-brightness = <15930>;
 	};
 };
