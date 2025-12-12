@@ -1629,9 +1629,12 @@ static int mt6375_chg_get_property(struct power_supply *psy,
 
 		if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_SDP)
 			val->intval = 500000;
-		else if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_DCP)
-			val->intval = 3225000;
-		else if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_CDP)
+		else if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_DCP) {
+			if (ddata->qc_chg_type < USB_TYPE_QC20)
+				val->intval = 1500000;
+			else
+				val->intval = 3225000;
+		} else if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_CDP)
 			val->intval = 1500000;
 		else
 			val->intval = 500000;
@@ -1642,9 +1645,12 @@ static int mt6375_chg_get_property(struct power_supply *psy,
 			break;
 		}
 
-		if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_DCP)
-			val->intval = 22000000;
-		else
+		if (ddata->psy_usb_type[ddata->active_idx] == POWER_SUPPLY_USB_TYPE_DCP) {
+			if (ddata->qc_chg_type < USB_TYPE_QC20)
+				val->intval = 5000000;
+			else
+				val->intval = 22000000;
+		} else
 			val->intval = 5000000;
 		break;
 	case POWER_SUPPLY_PROP_TYPE:
