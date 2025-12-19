@@ -80,6 +80,9 @@ typedef struct {
 	u16 is_success;
 	u16 x_offset;
 	u16 y_offset;
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+	u16 gyro_id;
+#endif
 } motOISGOffsetResult;
 
 typedef union {

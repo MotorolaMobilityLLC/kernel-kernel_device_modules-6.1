@@ -412,6 +412,19 @@ int circle_motion_test (int radius, int accuracy, int deg_step, int w_time0,
 	return NG_Points;
 }
 
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+void dw9784_set_gyro_id(u16 gyro_id)
+{
+	LOG_INF("set gyro id: 0x%x to ois\n", gyro_id);
+	unsigned short ois_gyro_id = 0;
+	ois_i2c_wr_u16(m_client, 0x7194, gyro_id);
+	ois_i2c_rd_u16(m_client, 0x7194, &ois_gyro_id);
+	LOG_INF("readback ois_gyro_id: 0x%x\n", ois_gyro_id);
+
+	dw9784GyroOffsetResult.gyro_id = gyro_id;
+}
+#endif
+
 int dw9784_wait_check_register(unsigned short reg, unsigned short ref)
 {
 	/*
@@ -443,43 +456,75 @@ int gyro_offset_check_update(void)
 	unsigned short xOffset, yOffset;
 	unsigned int x_delta_p, y_delta_p;
 	int need_update = 0;
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+	unsigned short ois_gyro_id = 0;
+#endif
 
 	if (dw9784GyroOffsetResult.is_success == 0) {
 		//We have valid value
 		ois_i2c_rd_u16(m_client, 0x7180, &xOffset);
 		ois_i2c_rd_u16(m_client, 0x7181, &yOffset);
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+		ois_i2c_rd_u16(m_client, 0x7194, &ois_gyro_id);
+#endif
 		x_delta_p = abs(dw9784GyroOffsetResult.x_offset - xOffset)*100 / dw9784GyroOffsetResult.x_offset;
 		y_delta_p = abs(dw9784GyroOffsetResult.y_offset - yOffset)*100 / dw9784GyroOffsetResult.y_offset;
 
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+		LOG_INF("check gyro_offset before write: %d, %d, hal data: %d, %d, ois_gyro_id: 0x%x", xOffset, yOffset,
+			dw9784GyroOffsetResult.x_offset, dw9784GyroOffsetResult.y_offset, ois_gyro_id);
+		if((xOffset == dw9784GyroOffsetResult.x_offset) && (yOffset == dw9784GyroOffsetResult.y_offset) && (ois_gyro_id == dw9784GyroOffsetResult.gyro_id)) {
+#else
 		LOG_INF("check gyro_offset before write: %d, %d, hal data: %d, %d", xOffset, yOffset,
 			dw9784GyroOffsetResult.x_offset, dw9784GyroOffsetResult.y_offset);
 		if((xOffset == dw9784GyroOffsetResult.x_offset) && (yOffset == dw9784GyroOffsetResult.y_offset)) {
+#endif
 			need_update = 0;
 		} else if (xOffset == 0 || yOffset == 0 ||
 				dw9784GyroOffsetResult.x_offset == 0 || dw9784GyroOffsetResult.y_offset == 0){
 			need_update = 1;
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+		} else if(x_delta_p > MAX_GAP_PERCENT || x_delta_p > MAX_GAP_PERCENT || ois_gyro_id != dw9784GyroOffsetResult.gyro_id){
+#else
 		} else if(x_delta_p > MAX_GAP_PERCENT || x_delta_p > MAX_GAP_PERCENT){
+#endif
 			need_update = 1;
 		} else {
 			need_update = 0;
 		}
 
 		if (need_update) {
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+			LOG_INF("gyro_offset updating from(%d,%d) to (%d,%d), delta(%d,%d), gyro_id 0x%x\r\n", xOffset, yOffset,
+				dw9784GyroOffsetResult.x_offset, dw9784GyroOffsetResult.y_offset, x_delta_p, y_delta_p, dw9784GyroOffsetResult.gyro_id);
+			ois_i2c_wr_u16(m_client, 0x7194, dw9784GyroOffsetResult.gyro_id);
+#else
 			LOG_INF("gyro_offset updating from(%d,%d) to (%d,%d), delta(%d,%d)\r\n", xOffset, yOffset,
 				dw9784GyroOffsetResult.x_offset, dw9784GyroOffsetResult.y_offset, x_delta_p, y_delta_p);
+#endif
 			ois_i2c_wr_u16(m_client, 0x7180, dw9784GyroOffsetResult.x_offset);
 			ois_i2c_wr_u16(m_client, 0x7181, dw9784GyroOffsetResult.y_offset);
 			calibration_save();
 
 			xOffset = 0;
 			yOffset = 0;
-
 			ois_i2c_rd_u16(m_client, 0x7180, &xOffset);
 			ois_i2c_rd_u16(m_client, 0x7181, &yOffset);
+
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+			ois_gyro_id = 0;
+			ois_i2c_rd_u16(m_client, 0x7194, &ois_gyro_id);
+
+			LOG_INF("gyro_offset read back (%d,%d), ois_gyro_id 0x%x", xOffset, yOffset, ois_gyro_id);
+			if (xOffset != dw9784GyroOffsetResult.x_offset || yOffset != dw9784GyroOffsetResult.y_offset || ois_gyro_id != dw9784GyroOffsetResult.gyro_id) {
+				LOG_INF("FATAL error gyro_offset update failed!!!");
+			}
+#else
 			LOG_INF("gyro_offset read back (%d,%d)", xOffset, yOffset);
 			if (xOffset != dw9784GyroOffsetResult.x_offset || yOffset != dw9784GyroOffsetResult.y_offset) {
 				LOG_INF("FATAL error gyro_offset update failed!!!");
 			}
+#endif
 		} else {
 			LOG_INF("no need update gyro_offset");
 		}
@@ -612,6 +657,9 @@ int gyro_offset_calibration(void)
 		dw9784GyroOffsetResult.y_offset = y_ofs;
 		LOG_INF("[dw9784_test] dw9784GyroOffsetResult.is_success %d, dw9784GyroOffsetResult.x_offset 0x%x, dw9784GyroOffsetResult.y_offset 0x%x",
                                 dw9784GyroOffsetResult.is_success, dw9784GyroOffsetResult.x_offset, dw9784GyroOffsetResult.y_offset);
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+		dw9784_set_gyro_id(dw9784GyroOffsetResult.gyro_id);
+#endif
 		calibration_save();
 	} else {
 		memset(&dw9784GyroOffsetResult, 0x0, sizeof(dw9784GyroOffsetResult));
@@ -708,6 +756,9 @@ int DW9784_EXT_CMD_HANDLER(motOISExtIntf *pExtCmd)
 			}
 		case OIS_START_GYRO_OFFSET_CALI:
 			LOG_INF("Kernel OIS_START_GYRO_OFFSET_CALI\n");
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+			dw9784_set_gyro_id(pExtCmd->data.gyro_offset_result.gyro_id);
+#endif
 			gyro_offset_calibration();
 			break;
 		default:
@@ -761,6 +812,9 @@ int DW9784_SET_CALIBRATION(motOISExtIntf *pExtCmd)
 					gOffset->is_success = 0;
 					gOffset->x_offset = pExtCmd->data.gyro_offset_result.x_offset;
 					gOffset->y_offset = pExtCmd->data.gyro_offset_result.y_offset;
+#if IS_ENABLED(CONFIG_MOT_DRV_GET_GYRO_INFO)
+					gOffset->gyro_id = pExtCmd->data.gyro_offset_result.gyro_id;
+#endif
 
 					//Check if gyro offset update needed
 					gyro_offset_check_update();
@@ -1227,7 +1281,7 @@ int dw9784_check_fw_download(void)
 
 	LOG_INF("[dw9784] first_chip_id : 0x%x", first_chip_id);
 
-//	g_downloadByForce = 1;
+	// g_downloadByForce = 1;
 	if (first_chip_id != DW9784_CHIP_ID) { /* first_chip_id verification failed */
 		LOG_INF("[dw9784] start flash download:: size:%d, version:0x%x",
 			g_firmwareContext.size, g_firmwareContext.version);
@@ -1308,7 +1362,7 @@ static int dw9784_init(struct dw9784_device *dw9784)
 	// there are at least 10ms from drv_vdd to ois_reset, plus 5ms in power_on.
 	ois_mdelay(5);
 	ois_reset();
-	//ret = ois_i2c_wr_u16(m_client, 0x7020, 0x0000);//master
+	// ret = ois_i2c_wr_u16(m_client, 0x7020, 0x0000);//master
 
 	ret = ois_i2c_rd_u16(client, 0x7011, &lock_ois);
 	LOG_INF("Check HW lock_ois: %x\n", lock_ois);

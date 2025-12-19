@@ -302,6 +302,16 @@ config MOT_TELE_DW9784_OIS
 	  power of ois/af driver for the camera sensor module
 	  Set as y if the driver is used in this project
 
+config MOT_DRV_GET_GYRO_INFO
+	bool "MOT GET GYRO INFO"
+	help
+	  MOT GET GYRO INFO
+	  This config is used to enable the corresponding
+	  gyro info of 1st/2nd gyro IC
+	  if enable CONFIG_MOT_DRV_GET_GYRO_INFO
+	  make sure to enable ENABLE_MOT_DRV_GYRO_INFO in the MotFeatures
+	  Set as y if the driver is used in this project
+
 config MOT_TELE_DW9784_OIS_ALWAYS_IOVDD
 	bool "MOT TELE DW9784 OIS ALWAYS IOVDD"
 	help
