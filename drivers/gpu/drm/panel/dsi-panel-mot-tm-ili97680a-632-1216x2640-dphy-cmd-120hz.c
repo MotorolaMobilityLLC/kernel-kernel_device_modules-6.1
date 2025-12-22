@@ -1137,6 +1137,7 @@ static int panel_ext_powerdown(struct drm_panel *panel)
 	ctx->reset_gpio = devm_gpiod_get(ctx->dev, "reset", GPIOD_OUT_LOW);
 	gpiod_set_value(ctx->reset_gpio, 0);
 	devm_gpiod_put(ctx->dev, ctx->reset_gpio);
+	usleep_range(1000, 1001);
 
 	gate_ic_Power_on(panel, 0);
 
