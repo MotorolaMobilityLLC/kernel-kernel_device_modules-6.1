@@ -1,0 +1,26 @@
+/*
+ * Copyright (C) 2025 Motorola Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
+ */
+merlin-cosmx-1210mah {
+	serialnum = "SB18F04152";
+	fcc_design = <1210>;
+	config_profile_info = [ 2F 00 00 00 00 00 00 00
+				A7 C3 BB CA BB B4 A7 76
+				54 EC D3 B3 9C 83 6E 5E
+				50 4F 4C 54 96 E2 EA CB
+				D2 B0 C7 CF DD ED E2 DC
+				E0 EE E6 E0 CB D4 D0 D4
+				E3 E2 EE DF F7 FF FF FF
+				20 93 7B 10 00 80 88 00
+				00 00 64 20 A3 9A 00 00
+				00 00 00 00 00 00 00 9C];
+};

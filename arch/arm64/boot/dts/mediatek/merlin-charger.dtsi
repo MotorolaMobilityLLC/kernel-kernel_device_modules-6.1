@@ -23,11 +23,13 @@
 &cw2217_flip {
 	df-serialnum = "SB18F01964";
 	#include "bat_setting/CW_MERLIN-atl-1210mah.dtsi"
+	#include "bat_setting/CW_MERLIN-CosMX-1210mah.dtsi"
 };
 
 &cw2217_master {
 	df-serialnum = "SB18F01964";
 	#include "bat_setting/CW_MERLIN-atl-3590mah.dtsi"
+	#include "bat_setting/CW_MERLIN-CosMX-3590mah.dtsi"
 };
 
 &charger {

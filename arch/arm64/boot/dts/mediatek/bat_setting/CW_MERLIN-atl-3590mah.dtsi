@@ -14,13 +14,13 @@ merlin-atl-3590mah {
 	serialnum = "SB18F01964";
 	fcc_design = <3590>;
 	config_profile_info = [ 2D 00 00 00 00 00 00 00
-				AC BC BC C5 B2 AB C8 A8
-				97 FF DC A7 8E 76 60 4E
-				44 3C 30 9A 77 E3 1B E1
-				AF B6 CD D1 D7 DC DC DE
-				F2 D9 CC C3 BE C6 CB CB
-				D1 98 99 E0 FE FF FF FF
-				20 8F 7B 10 00 A2 40 00
-				00 00 64 14 B1 3E 00 00
-				00 00 00 00 00 00 00 18];
+				AC BE BE CA BA B6 AF 80
+				67 FF DF AA 90 78 61 50
+				45 3E 31 70 CA E4 14 D6
+				D6 C2 C4 D0 DD EF E1 DF
+				E7 ED E8 E1 CA DA D6 DA
+				E7 DB F0 EC FF FF FF FF
+				20 86 7B 10 00 A2 14 00
+				00 00 64 23 B1 19 00 00
+				00 00 00 00 00 00 00 7B];
 };
