@@ -95,7 +95,7 @@ static struct lcm *g_ctx = NULL;
 	lcm_dcs_write(ctx, d, ARRAY_SIZE(d));\
 })
 
-#define APL_THRESHOLD 16000
+#define APL_THRESHOLD 15413 /* Brightness threshold to trigger APL */
 
 static inline struct lcm *panel_to_lcm(struct drm_panel *panel)
 {
@@ -667,16 +667,42 @@ static int lcm_setbacklight_cmdq(void *dsi, dcs_write_gce cb, void *handle,
 {
 	struct lcm *ctx = g_ctx;
 	char bl_tb[] = {0x51, 0x0A, 0x28};
+	char apl_page[] = {0xFF, 0x5A, 0xA5, 0x1E};
+	char apl_on[] = {0x80, 0xA9};
+	char apl_off[] = {0x80, 0x89};
+	char def_page[] = {0xFF, 0x5A, 0xA5, 0x00};
+	unsigned int current_bl;
 
-	printk("%s backlight level = %d  \n",__func__,level);
-	bl_tb[1] = (level >> 8) & 0x3F;
-	bl_tb[2] = level & 0xFF;
+	if (1 == atomic_read(&ctx->hbm_mode)) {
+		pr_info("hbm_mode = %d, skip backlight(%d)\n", atomic_read(&ctx->hbm_mode), level);
+		atomic_set(&ctx->current_bl, level);
+		return 0;
+	}
 
 	if (!cb)
 		return -1;
+
+	current_bl = atomic_read(&ctx->current_bl);
+
+	if (atomic_read(&ctx->apl_mode) && (level < APL_THRESHOLD)) {
+		pr_info("%s: disable DIC APL (BL: %d -> %d)\n", __func__, current_bl, level);
+		cb(dsi, handle, apl_page, ARRAY_SIZE(apl_page));
+		cb(dsi, handle, apl_off, ARRAY_SIZE(apl_off));
+		cb(dsi, handle, def_page, ARRAY_SIZE(def_page));
+		atomic_set(&ctx->apl_mode, 0);
+	} else if(!(atomic_read(&ctx->apl_mode)) && (level >= APL_THRESHOLD)) {
+		pr_info("%s: enable DIC APL (BL: %d -> %d)\n", __func__, current_bl, level);
+		cb(dsi, handle, apl_page, ARRAY_SIZE(apl_page));
+		cb(dsi, handle, apl_on, ARRAY_SIZE(apl_on));
+		cb(dsi, handle, def_page, ARRAY_SIZE(def_page));
+		atomic_set(&ctx->apl_mode, 1);
+	}
+
+	bl_tb[1] = (level >> 8) & 0x3F;
+	bl_tb[2] = level & 0xFF;
 	cb(dsi, handle, bl_tb, ARRAY_SIZE(bl_tb));
 
-	if (!(atomic_read(&ctx->current_bl) && level)) {
+	if (!(current_bl && level)) {
 		char *envp[2];
 		char brightness[36];
 		struct mtk_dsi * mtk_dsi = (struct mtk_dsi *) dsi;
@@ -685,9 +711,9 @@ static int lcm_setbacklight_cmdq(void *dsi, dcs_write_gce cb, void *handle,
 		envp[0] = brightness;
 		envp[1] = NULL;
 		kobject_uevent_env(&mtk_dsi->dev->kobj, KOBJ_CHANGE, envp);
-		pr_info("backlight changed from %u to %u\n", atomic_read(&ctx->current_bl),level);
+		pr_info("backlight changed from %u to %u\n", current_bl, level);
 	} else
-		pr_debug("backlight changed from %u to %u\n", atomic_read(&ctx->current_bl), level);
+		pr_debug("backlight changed from %u to %u\n", current_bl, level);
 
 	atomic_set(&ctx->current_bl, level);
 	if (!level)
@@ -847,6 +873,13 @@ static int panel_lhbm_set_cmdq(void *dsi, dcs_grp_write_gce cb, void *handle, ui
 	return 0;
 }
 
+static struct mtk_panel_para_table hbm_on_table[] = {
+	{4, {0xFF, 0x5A, 0xA5, 0x1E}},
+	{2, {0x80, 0xA9}},
+	{4, {0xFF, 0x5A, 0xA5, 0x00}},
+	{3, {0x51, 0x3F, 0xFC}},
+};
+
 static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t hbm_state)
 {
 	unsigned int level = atomic_read(&ctx->current_bl);
@@ -864,10 +897,8 @@ static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, 
 			}
 			break;
 		case 1:
-			if (ctx->lhbm_en) {
-				panel_lhbm_set_cmdq(dsi, cb, handle, 0, level,  fps);
-
-			}
+			cb(dsi, handle, hbm_on_table, ARRAY_SIZE(hbm_on_table));
+			atomic_set(&ctx->apl_mode , 1);
 			break;
 		case 2:
 			if (ctx->lhbm_en){
