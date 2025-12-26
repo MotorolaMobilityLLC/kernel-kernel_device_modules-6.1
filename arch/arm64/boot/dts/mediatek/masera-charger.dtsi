@@ -79,10 +79,10 @@
 	pre_charge_current = <400>;
 
 	temp-t4-threshold = <60>;
-	boot-battery-voltage = <3400000>;
-	boot-battery-voltage-max = <3400000>;
+	boot-battery-voltage = <3100000>;
+	boot-battery-voltage-max = <3100000>;
 	/*boot battery voltage when using AC charger*/
-	ac_charger_boot_battery_voltage = <3300000>;
+	ac_charger_boot_battery_voltage = <3000000>;
 };
 
 /*
@@ -189,6 +189,8 @@
 	status = "okay";
 	compatible = "mmi,smart-battery";
 	mmi,ui_full_soc = <97>;
+	mmi,vbatt-empty-mv = <2750>;
+	mmi,vbatt-empty-cold-mv = <2750>;
 };
 
 &i2c5 {
