@@ -399,15 +399,15 @@
 
 &low_battery_throttling {
 	thd-volts-l = <
-		3163 2975 2907
-		3440 3171 3072
-		3958 3549 3395>;
+		3000 2931 2854
+		3739 3363 3222
+		4271 3761 3566>;
 	thd-volts-h = <
-		3263 3163 2975
-		3540 3440 3171
-		4058 3958 3549>;
-	lvsys-thd-volt-l = <2824>;
-	lvsys-thd-volt-h = <2875>;
+		3055 3000 2931
+		3839 3739 3363
+		4371 4271 3761>;
+	lvsys-thd-volt-l = <2854>;
+	lvsys-thd-volt-h = <2931>;
 };
 
 &md_power_throttling {
