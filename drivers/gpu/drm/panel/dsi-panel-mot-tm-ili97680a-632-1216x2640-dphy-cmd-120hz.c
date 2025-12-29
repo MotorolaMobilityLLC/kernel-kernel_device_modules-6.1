@@ -458,6 +458,8 @@ static struct mtk_panel_params ext_params_120hz = {
 		.check_en = 1,
 		.reg_rlen = 1,
 		.reg = 0xC5,
+		.reg_read_cmd_table_size = 1,
+		.reg_read_cmd_table[0] = {4, {0xFF, 0x5A, 0xA5, 0x03}},
 		.reg_read_delay_ms = 0,
 	},
 
@@ -551,6 +553,8 @@ static struct mtk_panel_params ext_params_90hz = {
 		.check_en = 1,
 		.reg_rlen = 1,
 		.reg = 0xC5,
+		.reg_read_cmd_table_size = 1,
+		.reg_read_cmd_table[0] = {4, {0xFF, 0x5A, 0xA5, 0x03}},
 		.reg_read_delay_ms = 0,
 	},
 
@@ -644,6 +648,8 @@ static struct mtk_panel_params ext_params_60hz = {
 		.check_en = 1,
 		.reg_rlen = 1,
 		.reg = 0xC5,
+		.reg_read_cmd_table_size = 1,
+		.reg_read_cmd_table[0] = {4, {0xFF, 0x5A, 0xA5, 0x03}},
 		.reg_read_delay_ms = 0,
 	},
 
@@ -1203,7 +1209,7 @@ bool panel_check_pcd_read_valid(struct drm_panel *panel, bool force_get)
 		return 1;
 	}
 
-	if(ctx->panel_prepare_count < PANEL_PREPARE_INTERVAL) {
+	if(ctx->panel_prepare_count % PANEL_PREPARE_INTERVAL) {
 		pr_info("%s: fpanel_prepare_count %d < %d, skip and return\n", __func__, ctx->panel_prepare_count, PANEL_PREPARE_INTERVAL);
 		return 0;
 	}
