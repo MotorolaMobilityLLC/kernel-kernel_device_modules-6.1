@@ -74,9 +74,11 @@ struct lcm {
 	atomic_t current_bl;
 	atomic_t current_fps;
 	atomic_t pcd_mode;
+	atomic_t pcd_status;
 	atomic_t doze_enable;
-	atomic_t current_aod_y_start;
 	enum panel_version version;
+	u64 pcd_check_last_timestamp;
+	int panel_prepare_count;
 };
 
 static struct lcm *g_ctx = NULL;
@@ -204,7 +206,6 @@ static void lcm_panel_init(struct lcm *ctx)
 	atomic_set(&ctx->dc_mode, 0);
 	atomic_set(&ctx->apl_mode, 0);
 	atomic_set(&ctx->current_bl, 0);
-	//atomic_set(&ctx->current_aod_y_start, AOD_Y_START_MIN);
 
 	pr_info("%s-\n", __func__);
 }
@@ -320,8 +321,7 @@ static int lcm_prepare(struct drm_panel *panel)
 	atomic_set(&ctx->apl_mode, 0);
 	atomic_set(&ctx->current_bl, 0);
 	atomic_set(&ctx->pcd_mode, 0);
-	atomic_set(&ctx->doze_enable, 0);
-	//atomic_set(&ctx->current_aod_y_start, AOD_Y_START_MIN);
+	ctx->panel_prepare_count++;
 
 	pr_info("%s-\n", __func__);
 	return ret;
@@ -475,6 +475,13 @@ static struct mtk_panel_params ext_params_120hz = {
 		{0x39, 0x04, 0xFF, 0x5A, 0xA5, 0x00},
 	},
 
+	.pcd_params = {
+		.check_en = 1,
+		.reg_rlen = 1,
+		.reg = 0xC5,
+		.reg_read_delay_ms = 0,
+	},
+
 	.panel_ver = 1,
 	.panel_name = "tm_ili97680a_632_1216_2640",
 	.panel_supplier = "tm-ili97680a",
@@ -562,6 +569,13 @@ static struct mtk_panel_params ext_params_90hz = {
 		{0x39, 0x04, 0xFF, 0x5A, 0xA5, 0x00},
 	},
 
+	.pcd_params = {
+		.check_en = 1,
+		.reg_rlen = 1,
+		.reg = 0xC5,
+		.reg_read_delay_ms = 0,
+	},
+
 	.panel_ver = 1,
 	.panel_name = "tm_ili97680a_632_1216_2640",
 	.panel_supplier = "tm-ili97680a",
@@ -647,6 +661,13 @@ static struct mtk_panel_params ext_params_60hz = {
 		{0x39, 0x04, 0xFF, 0x5A, 0xA5, 0x08},
 		{0x15, 0x02, 0xB0, 0x00},
 		{0x39, 0x04, 0xFF, 0x5A, 0xA5, 0x00},
+	},
+
+	.pcd_params = {
+		.check_en = 1,
+		.reg_rlen = 1,
+		.reg = 0xC5,
+		.reg_read_delay_ms = 0,
 	},
 
 	.panel_ver = 1,
@@ -1146,6 +1167,110 @@ static int panel_feature_set(struct drm_panel *panel, void *dsi,
 	return ret;
 }
 
+static struct mtk_panel_para_table panel_pcd_enable[] = {
+	{4, {0xFF, 0x5A, 0xA5, 0x03}},
+};
+static struct mtk_panel_para_table panel_pcd_disable[] = {
+	{4, {0xFF, 0x5A, 0xA5, 0x00}},
+};
+
+static int panel_pcd_enable_cmdq(struct drm_panel *panel, void *dsi,
+			      dcs_grp_write_gce cb, void *handle, bool en)
+{
+	unsigned int para_count = 0;
+	struct mtk_panel_para_table *pTable;
+
+	if (!cb)
+		return -1;
+
+	if(en){
+		para_count = sizeof(panel_pcd_enable) / sizeof(struct mtk_panel_para_table);
+		pTable = panel_pcd_enable;
+	} else {
+		para_count = sizeof(panel_pcd_disable) / sizeof(struct mtk_panel_para_table);
+		pTable = panel_pcd_disable;
+	}
+
+	cb(dsi, handle, pTable, para_count);
+
+	pr_info("%s: set panel pcd to %d success\n", __func__, en);
+	return 0;
+}
+
+static int panel_pcd_status_get(struct drm_panel *panel, int* status)
+{
+	struct lcm *ctx = panel_to_lcm(panel);
+	*status = atomic_read(&ctx->pcd_status);
+	return 0;
+}
+
+#define PCD_REG_VALUE_MAX 0x52
+#define PCD_REG_VALUE_MIN 0x00
+#define PCD_CHECK_INTERVAL_MINS 480
+#define PANEL_PREPARE_INTERVAL 20
+bool panel_check_pcd_read_valid(struct drm_panel *panel, bool force_get)
+{
+	struct lcm *ctx = panel_to_lcm(panel);
+	ktime_t cur_ktime;
+	struct timespec64 cur_ts;
+
+	if(!ctx->prepared) {
+		pr_info("%s: pcd reg support when screen on, skip and return\n", __func__);
+		return 0;
+	}
+
+	if(force_get) {
+		pr_info("%s: force_get is true, pcd_read is valid\n", __func__);
+		return 1;
+	}
+
+	if(ctx->panel_prepare_count < PANEL_PREPARE_INTERVAL) {
+		pr_info("%s: fpanel_prepare_count %d < %d, skip and return\n", __func__, ctx->panel_prepare_count, PANEL_PREPARE_INTERVAL);
+		return 0;
+	}
+
+	if(ctx->pcd_check_last_timestamp == 0) {
+		pr_info("%s: first time, pcd_read is valid\n", __func__);
+		return 1;
+	}
+
+	cur_ktime = ktime_get_boottime();
+	cur_ts = ktime_to_timespec64(cur_ktime);
+	u64 time_gap = 0;
+
+	time_gap = cur_ts.tv_sec - ctx->pcd_check_last_timestamp ;
+	if (time_gap < PCD_CHECK_INTERVAL_MINS*60) {
+		pr_info("%s: time gap:%lld NOT match check interval=%dmins, skip for next check session\n", __func__, time_gap, PCD_CHECK_INTERVAL_MINS);
+		return 0;
+	} else {
+		ctx->panel_prepare_count = 0;
+		pr_info("%s: time gap:%lld match check interval=%dmins, pcd_read is valid\n", __func__, time_gap, PCD_CHECK_INTERVAL_MINS);
+		return 1;
+	}
+}
+
+static int panel_pcd_reg_value_parse(struct drm_panel *panel, unsigned int *reg_value)
+{
+	unsigned int pcd_reg_value = 0;
+	pcd_reg_value = *reg_value & 0x7F;
+	ktime_t cur_ktime;
+	struct timespec64 cur_ts;
+	struct lcm *ctx = panel_to_lcm(panel);
+
+	if ((pcd_reg_value > PCD_REG_VALUE_MAX) || (pcd_reg_value < PCD_REG_VALUE_MIN)) {
+			atomic_set(&ctx->pcd_status, 0);
+	} else {
+			atomic_set(&ctx->pcd_status, 1);
+	}
+	pr_info("%s: pcd_reg_value = 0x%x\n", __func__, pcd_reg_value);
+
+	cur_ktime = ktime_get_boottime();
+	cur_ts = ktime_to_timespec64(cur_ktime);
+	ctx->pcd_check_last_timestamp = cur_ts.tv_sec;
+
+	return 0;
+}
+
 static int panel_ext_init_power(struct drm_panel *panel)
 {
 	int ret;
@@ -1188,11 +1313,10 @@ static struct mtk_panel_funcs ext_funcs = {
 	.mode_switch = mode_switch,
 	.panel_feature_set = panel_feature_set,
 	.panel_feature_get = panel_feature_get,
-	//.scaling_mode_mapping = mtk_scaling_mode_mapping,
-	//.doze_get_mode_flags = panel_doze_get_mode_flags,
-	//.doze_disable = panel_doze_disable,
-	//.doze_enable = panel_doze_enable,
-	//.doze_area = panel_doze_area,
+	.panel_pcd_enable_cmdq = panel_pcd_enable_cmdq,
+	.panel_pcd_status_get = panel_pcd_status_get,
+	.panel_check_pcd_read_valid = panel_check_pcd_read_valid,
+	.panel_pcd_reg_value_parse =panel_pcd_reg_value_parse,
 };
 #endif
 
@@ -1334,8 +1458,9 @@ static int lcm_probe(struct mipi_dsi_device *dsi)
 	atomic_set(&ctx->dc_mode, 0);
 	atomic_set(&ctx->apl_mode, 0);
 	atomic_set(&ctx->current_fps, 120);
-	//atomic_set(&ctx->doze_enable, 0);
-	//atomic_set(&ctx->current_aod_y_start, AOD_Y_START_MIN);
+	atomic_set(&ctx->pcd_status, 1);
+	ctx->pcd_check_last_timestamp = 0;
+	ctx->panel_prepare_count = 0;
 
 	ctx->lhbm_en = 1;
 	pr_info("%s- lcm,tm,ili97680a,cmd,632\n", __func__);
