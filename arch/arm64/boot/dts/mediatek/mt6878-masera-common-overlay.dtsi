@@ -295,7 +295,7 @@
 		aw8693xs_is_enabled_track_en;
 		aw8693xs_is_enabled_low_power;
 		aw8693xs_is_enabled_vbat_pro;
-		aw8693x_is_pwm_12k;
+		aw8693xs_is_pwm_12k;
 	};
 	tfa9864_spk: tfa98xx@35 {
 		compatible = "tfa,tfa98xx";
