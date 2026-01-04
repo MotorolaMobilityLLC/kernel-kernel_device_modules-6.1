@@ -8108,6 +8108,14 @@ static bool mtk_drm_check_panel_feature_valid(struct drm_crtc *crtc, struct pane
 		if (param_value == param_info.value) {
 			ret = false;
 			DDPMSG("%s(crtc%d): skip set param_idx %d from %d to %d\n", __func__, drm_crtc_index(crtc), param_info.param_idx, param_value, param_info.value);
+			//pcd check
+			if (PARAM_DC == param_info.param_idx) {
+				struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
+				if (mtk_crtc && mtk_crtc->enabled) {
+					DDPINFO("%s: same DC case, disp pcd check start\n", __func__);
+					mtk_drm_crtc_check_panel_pcd(crtc, false);
+				}
+			}
 		}
 	} else {
 		ret = false;
@@ -8148,9 +8156,6 @@ static int mtk_drm_ioctl_set_panel_feature(struct drm_device *dev, void *data,
 			continue;
 		}
 
-		if (param_info->param_idx == PARAM_DC)
-				ret = mtk_drm_crtc_check_panel_pcd(crtc, false);
-
 		if (panel_ext->check_panel_feature) {
 			if (!mtk_drm_check_panel_feature_valid(crtc, *param_info)) return ret;
 		}
@@ -8171,6 +8176,11 @@ static int mtk_drm_ioctl_set_panel_feature(struct drm_device *dev, void *data,
 				if (!ret) mtk_drm_setbacklight(&mtk_crtc->base, bl_level, 0, (0X1<<SET_BACKLIGHT_LEVEL), 0);
 			#endif
 				ret = mtk_drm_crtc_set_panel_feature(crtc, *param_info);
+				break;
+			case PARAM_DC:
+				ret = mtk_drm_crtc_set_panel_feature(crtc, *param_info);
+				//pcd check after DC done
+				mtk_drm_crtc_check_panel_pcd(crtc, false);
 				break;
 			default:
 				ret = mtk_drm_crtc_set_panel_feature(crtc, *param_info);
