@@ -23,31 +23,12 @@
 #include <linux/of_graph.h>
 #include <linux/platform_device.h>
 
-
-#if 0
-#define AOD_AREA_IZE 1080
-#define AOD_Y_START_MIN 336
-#define AOD_Y_START_MAX 744
-#define AOD_Y_START_STEP_MIN 4
-#endif
-
 #define CONFIG_MTK_PANEL_EXT
 #if defined(CONFIG_MTK_PANEL_EXT)
 #include "../mediatek/mediatek_v2/mtk_panel_ext.h"
 #include "../mediatek/mediatek_v2/mtk_drm_graphics_base.h"
 #endif
 #include "../mediatek/mediatek_v2/mtk_dsi.h"
-
-#include "include/dsi-panel-mot-csot-nt37706-667-1220x2712-dphy-vdo-120hz-lhbm-alpha.h"
-#include "include/dsi-panel-mot-csot-nt37706-667-1220x2712-dphy-vdo-120hz-lhbm-alpha_v4.h"
-//#include "../../../misc/mediatek/gate_ic/gate_i2c.h"
-
-/* enable this to check panel self -bist pattern */
-/* #define PANEL_BIST_PATTERN */
-/****************TPS65132***********/
-#include <linux/i2c-dev.h>
-#include <linux/i2c.h>
-//#include "lcm_i2c.h"
 
 enum panel_version{
 	PANEL_V1 = 1,
@@ -402,6 +383,8 @@ static struct mtk_panel_params ext_params_120hz = {
 		.data_rate = 1012,
 	},
 	.data_rate = 1012,
+	.lp_perline_en = 1,
+
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
 	.esd_check_period = 8000,
@@ -413,8 +396,6 @@ static struct mtk_panel_params ext_params_120hz = {
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 67120,
 	.physical_height_um = 145730,
-	.lp_perline_en = 1,
-	.vdo_per_frame_lp_enable = 1,
 	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_param_load_mode = 0, //0: default flow; 1: key param only; 2: full control
 	.dsc_params = {
@@ -452,8 +433,6 @@ static struct mtk_panel_params ext_params_120hz = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 	},
-	.lfr_enable = 0,
-	.lfr_minimum_fps = 60,
 
 	.panel_cellid_reg = 0x80,
 	.panel_cellid_len = 23,
@@ -496,6 +475,9 @@ static struct mtk_panel_params ext_params_90hz = {
 		.data_rate = 762,
 	},
 	.data_rate = 762,
+	.lp_perline_en = 1,
+	.te_delay = 1,
+
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
 	.esd_check_period = 8000,
@@ -507,8 +489,6 @@ static struct mtk_panel_params ext_params_90hz = {
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 67120,
 	.physical_height_um = 145730,
-	.lp_perline_en = 1,
-	.vdo_per_frame_lp_enable = 1,
 	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_param_load_mode = 0, //0: default flow; 1: key param only; 2: full control
 	.dsc_params = {
@@ -546,8 +526,6 @@ static struct mtk_panel_params ext_params_90hz = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 	},
-	.lfr_enable = 0,
-	.lfr_minimum_fps = 60,
 
 	.panel_cellid_reg = 0x80,
 	.panel_cellid_len = 23,
@@ -590,6 +568,9 @@ static struct mtk_panel_params ext_params_60hz = {
 		.data_rate = 502,
 	},
 	.data_rate = 502,
+	.lp_perline_en = 1,
+	.te_delay = 1,
+
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
 	.esd_check_period = 8000,
@@ -601,8 +582,6 @@ static struct mtk_panel_params ext_params_60hz = {
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 67120,
 	.physical_height_um = 145730,
-	.lp_perline_en = 1,
-	.vdo_per_frame_lp_enable = 1,
 	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_param_load_mode = 0, //0: default flow; 1: key param only; 2: full control
 	.dsc_params = {
@@ -640,8 +619,6 @@ static struct mtk_panel_params ext_params_60hz = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 	},
-	.lfr_enable = 0,
-	.lfr_minimum_fps = 60,
 
 	.panel_cellid_reg = 0x80,
 	.panel_cellid_len = 23,
