@@ -190,7 +190,8 @@
 	compatible = "mmi,smart-battery";
 	mmi,ui_full_soc = <97>;
 	mmi,vbatt-empty-mv = <2750>;
-	mmi,vbatt-empty-cold-mv = <2750>;
+	mmi,vbatt-empty-cold-mv = <2800>;
+	mmi,batt-cold-threshold = <50>; /*temperature 5 degrees*/
 };
 
 &i2c5 {
