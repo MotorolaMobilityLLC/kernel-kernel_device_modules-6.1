@@ -988,6 +988,7 @@ static struct mtk_panel_para_table panel_dc_off[] = {
 	{2, {0x00,0x00}},
 	{4, {0xFF,0x5A,0xA5,0x4F}},
 	{2, {0x8B,0x78}},
+	{4, {0xFF,0x5A,0xA5,0x00}},
 };
 
 static struct mtk_panel_para_table panel_dc_on[] = {
@@ -1066,6 +1067,7 @@ static struct mtk_panel_para_table panel_dc_on[] = {
 	{2, {0x00,0x00}},
 	{4, {0xFF,0x5A,0xA5,0x4F}},
 	{2, {0x8B,0x78}},
+	{4, {0xFF,0x5A,0xA5,0x00}},
 };
 
 static int pane_dc_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t dc_state)
