@@ -370,7 +370,7 @@
 	compatible = "mediatek,charger,pe5";
 	gauge = <&smart_battery>;
 	polling-interval = <10000>;
-	vbat-cv = <4530>;
+	vbat-cv = <4560>;
 	start-soc-min = <0>;
 	start-soc-max = <90>;
 	idvchg-term = <500>;
