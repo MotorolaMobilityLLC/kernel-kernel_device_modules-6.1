@@ -152,6 +152,12 @@ static bool support_fast_charging(struct mtk_charger *info)
 		if(qc_is_detect == true && alg->alg_id  != PE5_ID) {
 			chr_err("qc is detecting and skip detect others type\n");
 			return ret;
+		} else if (qc_chg_type == USB_TYPE_QC20) {
+			if(get_vbus(info) < 6000) {
+				charger_dev_set_dp_dm(info->chg1_dev, DP_DM_FORCE_QC2_9V);
+				chr_info("Force set qc2 9V !\n");
+			}
+			return ret;
 		} else if (qc_chg_type == USB_TYPE_QC30) {
 			if(charger_dev_config_qc_charger(info->chg1_dev) != 0) {
 				chr_err("config_qc_charger set dpdm failed\n");
