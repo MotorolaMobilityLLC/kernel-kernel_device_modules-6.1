@@ -1425,9 +1425,7 @@ static void mt6375_chg_bc12_work_func(struct work_struct *work)
 	}
 
 	if ((attach < ATTACH_TYPE_PD) &&
-		(val == PORT_STAT_SDP
-		|| val == PORT_STAT_CDP
-		|| val == PORT_STAT_UNKNOWN_TA)
+		(val == PORT_STAT_UNKNOWN_TA)
 		&& (!ddata->mmi_bc12_rerun_done)) {
 		bc12_en = true;
 		rpt_psy = false;
