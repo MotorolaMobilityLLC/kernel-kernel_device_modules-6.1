@@ -418,7 +418,6 @@ static int lcm_prepare(struct drm_panel *panel)
 	atomic_set(&ctx->current_bl, 0);
 	atomic_set(&ctx->current_fps, 120);
 	atomic_set(&ctx->pcd_mode, 0);
-	atomic_set(&ctx->pcd_status, 1);
 	ctx->panel_prepare_count ++;
 
 	pr_info("%s-\n", __func__);
@@ -1720,7 +1719,7 @@ bool panel_check_pcd_read_valid(struct drm_panel *panel, bool force_get)
 		return 1;
 	}
 
-	if(ctx->panel_prepare_count < PANEL_PREPARE_INTERVAL) {
+	if(ctx->panel_prepare_count % PANEL_PREPARE_INTERVAL) {
 		pr_info("%s: fpanel_prepare_count %d < %d, skip and return\n", __func__, ctx->panel_prepare_count, PANEL_PREPARE_INTERVAL);
 		return 0;
 	}
