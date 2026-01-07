@@ -4459,7 +4459,7 @@ static bool mmi_ifc_start(struct mtk_charger *info, int batt_temp,
 		||info->mmi.factory_mode
 		||info->mmi.is_factory_image
 		||info->mmi.adaptive_charging_disable_ichg
-		||(batt_temp > IFC_MAX_TMP)
+		||(batt_temp >= IFC_MAX_TMP)
 		||(batt_temp < IFC_MIN_TMP))
 		goto end;
 
