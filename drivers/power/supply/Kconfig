@@ -275,3 +275,8 @@ config ENABLE_QNOVO_CONTROL_CHARGE
         default n
         help
           This is to enable MOTO supports of qnovo feature.
+config POWER_SUPPLY_FACTORY_BUILD
+        bool "factory build support"
+        default n
+        help
+          This is factory build.
