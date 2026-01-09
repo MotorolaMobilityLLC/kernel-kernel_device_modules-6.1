@@ -1447,8 +1447,13 @@ static int mode_switch(struct drm_panel *panel,
 }
 
 static struct mtk_panel_para_table hbm_on_table[] = {
-	{3, {0x51, 0x3D, 0x4c}},
+	{3, {0x51, 0x3F, 0xFC}},
 	{3, {0x5F, 0x00, 0x01}},
+};
+
+static struct mtk_panel_para_table hbm_off_table[] = {
+	{3, {0x51, 0x2C, 0x50}},
+	{3, {0x5F, 0x00, 0x00}},
 };
 
 static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, void *handle, uint32_t hbm_state)
@@ -1458,10 +1463,10 @@ static int panel_hbm_set_cmdq(struct lcm *ctx, void *dsi, dcs_grp_write_gce cb, 
 	switch (hbm_state)
 	{
 		case 0:
+			cb(dsi, handle, hbm_off_table, 2);
 			break;
 		case 1:
 			cb(dsi, handle, hbm_on_table, 2);
-			atomic_set(&ctx->apl_mode , 1);
 			break;
 		case 2:
 			break;
@@ -1557,7 +1562,7 @@ static int panel_feature_get(struct drm_panel *panel, struct panel_param_info *p
 			ret = -1;
 			break;
 		case PARAM_HBM:
-			ret = -1;
+			param_info->value = atomic_read(&ctx->hbm_mode);
 			break;
 		case PARAM_DC:
 			param_info->value = atomic_read(&ctx->dc_mode);
