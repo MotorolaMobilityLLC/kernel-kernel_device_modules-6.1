@@ -77,53 +77,10 @@
 		};
 	};
 
-	panel4@3 {
-		reg = <3>;
-		/delete-property/ compatible;
-		/delete-property/ pm-enable-gpios;
-		/delete-property/ reset-gpios;
-		/delete-property/gate-ic;
-
-		compatible = "csot,nt37707,cmd,667";
-		pm-enable-gpios = <&pio 79 0>,
-                          <&pio 59 0>,
-                          <&pio 154 0>,
-                          <&pio 153 0>;
-		reset-gpios = <&pio 90 0>;
-				pinctrl-names = "default";
-		port {
-			panel_in3: endpoint {
-				remote-endpoint = <&dsi_out3>;
-			};
-		};
-	};
-
-	panel5@4 {
-		compatible = "tianma,nt37707,cmd,667";
-		reg = <4>;
-		pm-enable-gpios = <&pio 79 0>,
-                          <&pio 59 0>,
-                          <&pio 154 0>,
-                          <&pio 153 0>;
-		reset-gpios = <&pio 90 0>;
-		pinctrl-names = "default";
-		port {
-			panel_in4: endpoint {
-				remote-endpoint = <&dsi_out4>;
-			};
-		};
-	};
-
 	ports {
 		port {
 			dsi_out2: endpoint@2 {
 				remote-endpoint = <&panel_in2>;
-			};
-			dsi_out3: endpoint@3 {
-				remote-endpoint = <&panel_in3>;
-			};
-			dsi_out4: endpoint@4 {
-				remote-endpoint = <&panel_in4>;
 			};
 		};
 	};
@@ -160,47 +117,6 @@
                           <&pio 77 0>,
                           <&pio 115 0>;
 		reset-gpios = <&pio 113 0>;
-	};
-
-	panel23@2 {
-		compatible = "csot,nt37705,cmd,cli";
-		reg = <2>;
-		pm-enable-gpios = <&pio 114 0>,
-                          <&pio 59 0>,
-                          <&pio 77 0>,
-                          <&pio 115 0>;
-		reset-gpios = <&pio 113 0>;
-		port {
-			panel23_in: endpoint {
-				remote-endpoint = <&dsi1_out2>;
-			};
-		};
-	};
-
-	panel24@3 {
-		compatible = "csot,nt37705,cmd,c6,cli";
-		reg = <3>;
-		pm-enable-gpios = <&pio 114 0>,
-                          <&pio 59 0>,
-                          <&pio 77 0>,
-                          <&pio 115 0>;
-		reset-gpios = <&pio 113 0>;
-		port {
-			panel24_in: endpoint {
-				remote-endpoint = <&dsi1_out3>;
-			};
-		};
-	};
-
-	ports {
-		port {
-			dsi1_out2: endpoint@2 {
-				remote-endpoint = <&panel23_in>;
-			};
-			dsi1_out3: endpoint@3 {
-				remote-endpoint = <&panel24_in>;
-			};
-		};
 	};
 };
 
