@@ -138,7 +138,7 @@
 	
 	mmi,fast-update-uevent;
 
-	mmi,mmi-temp-zones = <0 4250 244 0>,
+	mmi,mmi-temp-zones = <0 4250 487 0>,
 				<10 4250 2435 974>,
 				<15 0 2435 2435>,
 				<45 4150 12000 10000>,
