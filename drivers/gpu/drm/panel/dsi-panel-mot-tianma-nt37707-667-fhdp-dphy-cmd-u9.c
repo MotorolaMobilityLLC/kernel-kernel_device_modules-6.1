@@ -583,7 +583,7 @@ static struct mtk_panel_params ext_params_30hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -673,7 +673,7 @@ static struct mtk_panel_params ext_params_60hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -763,7 +763,7 @@ static struct mtk_panel_params ext_params_90hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -852,7 +852,7 @@ static struct mtk_panel_params ext_params_120hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -941,7 +941,7 @@ static struct mtk_panel_params ext_params_24hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -1030,7 +1030,7 @@ static struct mtk_panel_params ext_params_10hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,
@@ -1119,7 +1119,7 @@ static struct mtk_panel_params ext_params_1hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "tianma_nt37707_667_1080_2640",
+	.panel_name = "tianma_nt37707_667_1080_2640_u9",
 	.panel_supplier = "tianma-nt37707",
 
 	.check_panel_feature = 1,

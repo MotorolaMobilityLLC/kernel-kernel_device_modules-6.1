@@ -480,7 +480,7 @@ static struct mtk_panel_params ext_params_90hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "csot_nt37705_1056_1066",
+	.panel_name = "csot_nt37705_1056_1066_c10",
 	.panel_supplier = "csot-nt37705",
 
 	.check_panel_feature = 1,
@@ -520,7 +520,7 @@ static struct mtk_panel_params ext_params_60hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "csot_nt37705_1056_1066",
+	.panel_name = "csot_nt37705_1056_1066_c10",
 	.panel_supplier = "csot-nt37705",
 
 	.check_panel_feature = 1,
@@ -561,7 +561,7 @@ static struct mtk_panel_params ext_params_48hz = {
 	.panel_cellid_len = 23,
 
 	.panel_ver = 1,
-	.panel_name = "csot_nt37705_1056_1066",
+	.panel_name = "csot_nt37705_1056_1066_c10",
 	.panel_supplier = "csot-nt37705",
 
 	.check_panel_feature = 1,
