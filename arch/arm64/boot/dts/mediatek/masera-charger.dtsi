@@ -192,6 +192,9 @@
 	mmi,vbatt-empty-mv = <2750>;
 	mmi,vbatt-empty-cold-mv = <2800>;
 	mmi,batt-cold-threshold = <50>; /*temperature 5 degrees*/
+
+	mmi,vbatt-low-mv = <3300>;
+	mmi,vbatt-low-cold-mv = <3700>;
 };
 
 &i2c5 {
