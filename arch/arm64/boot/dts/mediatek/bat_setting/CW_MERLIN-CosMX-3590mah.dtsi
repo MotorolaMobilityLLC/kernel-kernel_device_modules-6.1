@@ -16,11 +16,11 @@ merlin-cosmx-3590mah {
 	config_profile_info = [ 2F 00 00 00 00 00 00 00
 				A6 C1 BE C7 BD B3 A3 76
 				60 EA CF A8 8F 70 5A 48
-				3A 32 28 58 B0 E3 FA FF
+				3A 32 28 49 BD E3 FA FF
 				D8 BF CA D2 E0 EC DE DB
 				E0 E8 E0 DC C7 D2 D1 D4
 				E0 DF E2 D4 F6 FF FF F8
-				20 8D 7B 10 00 A2 43 04
-				00 00 64 25 B1 41 00 00
-				00 00 00 00 00 00 00 48];
+				20 8D 7B 10 00 A2 C4 04
+				00 00 64 27 B1 AD 00 00
+				00 00 00 00 00 00 00 DF];
 };
