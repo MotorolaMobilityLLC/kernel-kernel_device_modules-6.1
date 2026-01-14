@@ -122,9 +122,17 @@ struct ssusb_offload {
 struct mem_info_xhci {
 	bool adv_lowpwr;
 	unsigned int sram_version;
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+	unsigned int xhci_dram_addr;
+#else
 	unsigned long long xhci_dram_addr;
+#endif
 	unsigned int xhci_dram_size;
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+	unsigned int xhci_sram_addr;
+#else
 	unsigned long long xhci_sram_addr;
+#endif
 	unsigned int xhci_sram_size;
 	unsigned long long ev_ring;
 	unsigned long long erst_table;
@@ -313,7 +321,12 @@ extern int mtk_offload_alloc_mem(struct usb_offload_buffer *buf, unsigned int si
 	int align, enum usb_offload_mem_id mem_id, bool is_rsv);
 extern int mtk_offload_free_mem(struct usb_offload_buffer *buf);
 extern bool mtk_offload_is_advlowpwr(struct usb_offload_dev *udev);
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+extern int mtk_offload_get_rsv_mem_info(enum usb_offload_mem_id mem_id,
+	unsigned int *phys, unsigned int *size);
+#else
 extern int mtk_offload_get_rsv_mem_info(enum usb_offload_mem_id mem_id,
 	unsigned long long *phys, unsigned int *size);
+#endif
 extern bool is_sram(enum usb_offload_mem_id id);
 #endif /* __USB_OFFLOAD_H__ */

@@ -144,8 +144,13 @@ static char *memory_type(bool is_sram, u8 sub_type)
 	return type_name;
 }
 
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+int mtk_offload_get_rsv_mem_info(enum usb_offload_mem_id mem_id,
+	unsigned int *phys, unsigned int *size)
+#else
 int mtk_offload_get_rsv_mem_info(enum usb_offload_mem_id mem_id,
 	unsigned long long *phys, unsigned int *size)
+#endif
 {
 	if (mem_id >= USB_OFFLOAD_MEM_NUM) {
 		USB_OFFLOAD_ERR("Invalid id: %d\n", mem_id);
@@ -444,11 +449,19 @@ static int mtk_usb_offload_init_pool(int min_alloc_order, uint32_t mem_id)
 	if ((!va_start) || (!va_chunk))
 		return -ENOMEM;
 
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+	if (gen_pool_add_virt(pool, (unsigned long)va_start,
+		usb_offload_mem_buffer[mem_id].phy_addr, va_chunk, -1)) {
+		USB_OFFLOAD_ERR("idx: %d failed, va_start: 0x%lx, va_chunk: %zu\n",
+			mem_id, va_start, va_chunk);
+	}
+#else
 	if (gen_pool_add_virt(pool, (unsigned long long)va_start,
 		usb_offload_mem_buffer[mem_id].phy_addr, va_chunk, -1)) {
 		USB_OFFLOAD_ERR("idx: %d failed, va_start: 0x%lx, va_chunk: %zu\n",
 			mem_id, va_start, va_chunk);
 	}
+#endif
 	if (usb_offload_mem_buffer[mem_id].pool) {
 		USB_OFFLOAD_INFO("destroy pool[%d]:%p\n",
 			mem_id, usb_offload_mem_buffer[mem_id].pool);
@@ -513,8 +526,13 @@ static int mtk_usb_offload_genpool_allocate_memory(unsigned char **vaddr,
 	if (*vaddr == NULL) {
 		*vaddr = (unsigned char *)gen_pool_dma_zalloc_align(gen_pool_usb_offload,
 									size, paddr, align);
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+		*paddr = gen_pool_virt_to_phys(gen_pool_usb_offload,
+					(unsigned long)*vaddr);
+#else
 		*paddr = gen_pool_virt_to_phys(gen_pool_usb_offload,
 					(unsigned long long)*vaddr);
+#endif
 	}
 error:
 	return ret;
@@ -533,15 +551,27 @@ static int mtk_usb_offload_genpool_free_memory(unsigned char **vaddr,
 		goto error;
 	}
 
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+	if (!gen_pool_has_addr(gen_pool_usb_offload, (unsigned long)*vaddr, *size)) {
+		USB_OFFLOAD_ERR("vaddr is not in pool[%d]:%p\n", mem_id, gen_pool_usb_offload);
+		ret = -1;
+		goto error;
+	}
+#else
 	if (!gen_pool_has_addr(gen_pool_usb_offload, (unsigned long long)*vaddr, *size)) {
 		USB_OFFLOAD_ERR("vaddr is not in pool[%d]:%p\n", mem_id, gen_pool_usb_offload);
 		ret = -1;
 		goto error;
 	}
+#endif
 
 	/* allocate VA with gen pool */
 	if (*vaddr) {
+#if IS_ENABLED(CONFIG_MTK_TINYSYS_SCP_SUPPORT)
+		gen_pool_free(gen_pool_usb_offload, (unsigned long)*vaddr, *size);
+#else
 		gen_pool_free(gen_pool_usb_offload, (unsigned long long)*vaddr, *size);
+#endif
 		*vaddr = NULL;
 		*size = 0;
 	}
