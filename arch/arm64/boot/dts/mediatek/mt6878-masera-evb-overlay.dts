@@ -21,7 +21,7 @@
 		target-path = "/";
 		__overlay__ {
 			mot,model = "masera";
-			mot,board-id = <0x47 0xA100>;
+			mot,board-id = <0x46 0xA100>;
 		};
 	};
 };
