@@ -26,5 +26,10 @@
 	};
 };
 
+&NFG1000 {
+      uirbat_pull_up_r_full = <100000>;/*100k*/
+};
+
+
 #include <masera_evb/cust.dtsi>
 /*End of this file, DO NOT ADD ANYTHING HERE*/
