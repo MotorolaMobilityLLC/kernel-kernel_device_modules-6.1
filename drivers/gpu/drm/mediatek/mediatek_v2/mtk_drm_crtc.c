@@ -6652,10 +6652,10 @@ static void mtk_crtc_update_ddp_state(struct drm_crtc *crtc,
 					mtk_crtc->ovl_usage_status = req_ovl;
 					if (priv->enable_dual_disp_dynamic_ovl && priv->data->dynamic_sodi_config)
 						priv->data->dynamic_sodi_config(crtc, cmdq_handle);
+					// set DISP_ENABLE if this display is checked in hrt
+					old_mtk_state->pending_usage_update = true;
+					old_mtk_state->pending_usage_list = usage_list;
 				}
-				// set DISP_ENABLE if this display is checked in hrt
-				old_mtk_state->pending_usage_update = true;
-				old_mtk_state->pending_usage_list = usage_list;
 			} else {
 				old_mtk_state->pending_usage_update = false;
 			}
