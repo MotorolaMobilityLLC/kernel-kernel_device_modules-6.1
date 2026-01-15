@@ -528,7 +528,7 @@
 
 &cpu_power_throttling {
 	lbat-limit-freq-lv2 = < 1800000  1800000 1800000>;
-	lbat-limit-freq-lv3 = < 1200000  1200000 1200000>;
+	lbat-limit-freq-lv3 = < 1300000  1300000 1300000>;
 };
 
 &gpu_power_throttling {
