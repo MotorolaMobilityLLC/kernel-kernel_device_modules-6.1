@@ -136,4 +136,8 @@
 	ac_charger_boot_battery_voltage = <3050000>;
 };
 
+&ssusb {
+	typec-name = "rt-pd-manager";
+	typec-port-name = "port0";
+};
 
