@@ -293,6 +293,11 @@ static void lcm_panel_init(struct lcm *ctx)
 	lcm_dcs_write_seq_static(ctx, 0x6F,0x06);
 	lcm_dcs_write_seq_static(ctx, 0xC5,0x0A,0x0A);
 
+	//VGL_REG_AB_SHUT
+	lcm_dcs_write_seq_static(ctx, 0xF0,0x55,0xAA,0x52,0x08,0x01);
+	lcm_dcs_write_seq_static(ctx, 0x6F,0x09);
+	lcm_dcs_write_seq_static(ctx, 0xC7,0x24);
+
 	lcm_dcs_write_seq_static(ctx, 0x11);
 	usleep_range(120 * 1000, 121 * 1000);
 	lcm_dcs_write_seq_static(ctx, 0x29);
