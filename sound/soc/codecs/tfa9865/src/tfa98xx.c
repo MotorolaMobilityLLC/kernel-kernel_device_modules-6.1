@@ -3172,6 +3172,7 @@ enum Tfa98xx_Error tfa98xx_adsp_send_calib_values_from_hal(void)
 	pr_info(" send data to DSP from HAL\n");
 
 	if (ret) {
+		cali_value[0] = 0;
 		pr_err("send data to error: err %d\n", ret);
 	}
 
@@ -3212,6 +3213,10 @@ static int tfa98xx_send_mute_cmd(void)
 
 static int tfa98xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 {
+
+	uint8_t err = 0;
+	uint8_t tries = 0;
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4,18,0)
 	struct snd_soc_component *codec = dai->component;
 	struct tfa98xx *tfa98xx = snd_soc_component_get_drvdata(codec);
@@ -3275,10 +3280,17 @@ static int tfa98xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 		{
 			tfa98xx->pstream = 1;
 #ifdef TFA_NON_DSP_SOLUTION
-		if (tfa98xx->tfa->is_probus_device)
-			pr_debug("send_calib_values from HAL\n");
-			tfa98xx_adsp_send_calib_values_from_hal();
-			//tfa98xx_adsp_send_calib_values();             //modify by mono for no OTP 20231115
+			if (tfa98xx_mixer_profile==1) {
+				pr_info(" profile handset,don't need send calib\n");
+			}
+			else if (tfa98xx->tfa->is_probus_device){
+				do {
+					err = tfa98xx_adsp_send_calib_values_from_hal();
+					if (err)
+						msleep(50);                               //if ipi not ready, retry
+					//tfa98xx_adsp_send_calib_values();               //modify by mono for no OTP 20231115
+				}while ((err != 0) && (++tries < 10));
+			}
 #endif
 		}
 		else
