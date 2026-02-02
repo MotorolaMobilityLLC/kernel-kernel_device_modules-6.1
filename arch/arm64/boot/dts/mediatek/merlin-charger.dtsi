@@ -13,9 +13,11 @@
 
 &smart_battery {
 	mmi,vbatt-empty-mv = <2900>;
-	mmi,vbatt-empty-cold-mv = <2900>;
-	mmi,batt-cold-shutdown-volt = <3400>;
-	mmi,batt-cold-threshold = <50>; /*temperature 5 degrees*/
+	mmi,vbatt-empty-cool-mv = <2900>;
+	mmi,batt-cool-shutdown-volt = <3400>;
+	mmi,batt-cool-threshold = <50>; /*temperature 5 degrees*/
+	mmi,batt-cold-shutdown-volt = <3600>;
+	mmi,batt-cold-threshold = <(-50)>; /*temperature -5 degrees*/
 	mmi,enable-raise-battempty-threshold;
 	cyclecount-shutdown-voltage-zones = <0 210 3000>,
 				<211 300 3050>,
