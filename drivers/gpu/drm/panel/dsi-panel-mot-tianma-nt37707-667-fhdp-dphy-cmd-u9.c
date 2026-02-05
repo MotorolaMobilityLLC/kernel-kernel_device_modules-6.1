@@ -1371,7 +1371,7 @@ static void mode_switch_to_10(struct drm_panel *panel,
 		lcm_dcs_write_seq_static(ctx, 0x6F, 0x06);
 		lcm_dcs_write_seq_static(ctx, 0x6D, 0x00);
 		lcm_dcs_write_seq_static(ctx, 0x2F, 0x30);
-		lcm_dcs_write_seq_static(ctx, 0x6D, 0x03, 0x00);
+		lcm_dcs_write_seq_static(ctx, 0x6D, 0x03, 0x01);
 		lcm_dcs_write_seq_static(ctx, 0xF0, 0x55, 0xAA, 0x52, 0x08, 0x00);
 		lcm_dcs_write_seq_static(ctx, 0x6F, 0x08);
 
@@ -1399,7 +1399,7 @@ static void mode_switch_to_1(struct drm_panel *panel,
 		lcm_dcs_write_seq_static(ctx, 0x6D, 0x00);
 
 		lcm_dcs_write_seq_static(ctx, 0x2F, 0x30);
-		lcm_dcs_write_seq_static(ctx, 0x6D, 0x04, 0x00);
+		lcm_dcs_write_seq_static(ctx, 0x6D, 0x04, 0x01);
 		lcm_dcs_write_seq_static(ctx, 0xF0, 0x55, 0xAA, 0x52, 0x08, 0x00);
 		lcm_dcs_write_seq_static(ctx, 0x6F, 0x08);
 
