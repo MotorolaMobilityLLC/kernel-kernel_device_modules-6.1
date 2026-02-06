@@ -311,7 +311,7 @@
 
 	mmi,batt-cold-threshold = <0>;
 
-	mmi,soh_gap = <4>;
+	mmi,soh_gap = <6>;
 };
 
 &i2c0 {
