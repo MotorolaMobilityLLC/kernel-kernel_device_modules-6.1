@@ -6621,7 +6621,8 @@ int mmi_charger_get_batt_status(void)
 	if (!online.intval) {
 		bat_status = POWER_SUPPLY_STATUS_DISCHARGING;
 	} else {
-		if (status.intval == POWER_SUPPLY_STATUS_NOT_CHARGING) {
+		if (status.intval == POWER_SUPPLY_STATUS_NOT_CHARGING ||
+			status.intval == POWER_SUPPLY_STATUS_DISCHARGING) {
 			bat_status =
 				POWER_SUPPLY_STATUS_NOT_CHARGING;
 
