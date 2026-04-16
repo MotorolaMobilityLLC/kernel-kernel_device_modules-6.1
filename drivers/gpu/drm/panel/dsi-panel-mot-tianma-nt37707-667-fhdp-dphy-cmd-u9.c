@@ -163,6 +163,9 @@ static void lcm_panel_init(struct lcm *ctx)
 	 lcm_dcs_write_seq_static(ctx, 0XBA,0X00,0X54);
 	 lcm_dcs_write_seq_static(ctx, 0X6F,0X15);
 	 lcm_dcs_write_seq_static(ctx, 0XBA,0X00,0X3D);
+	///////////修改porch区source设定
+	 lcm_dcs_write_seq_static(ctx, 0XF0,0X55,0XAA,0X52,0X08,0X00);
+	 lcm_dcs_write_seq_static(ctx, 0xC5,0X02,0X42,0x01);
 	//-----------------------CMD1----------------------
 	 lcm_dcs_write_seq_static(ctx, 0X5A,0X01);
 	 lcm_dcs_write_seq_static(ctx, 0XFF,0XAA,0X55,0XA5,0X80);
