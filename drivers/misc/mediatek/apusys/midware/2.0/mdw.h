@@ -302,13 +302,11 @@ struct mdw_fpriv {
 	struct mutex mtx;
 	struct mdw_mem_pool cmd_buf_pool;
 	struct idr cmds;
-	atomic_t active_cmds;
 	atomic_t exec_seqno;
 
 	uint64_t cb_head_device_va;
 
 	/* ref count for cmd/mem */
-	atomic_t active;
 	struct kref ref;
 	void (*get)(struct mdw_fpriv *mpriv);
 	void (*put)(struct mdw_fpriv *mpriv);
@@ -316,9 +314,11 @@ struct mdw_fpriv {
 	/* cmd history */
 	struct list_head ch_list;
 	uint32_t cmd_cnt;
+	struct mutex ch_mtx;
 
 	/* cmd execute id counter */
 	uint32_t counter;
+	bool skip_lock;
 };
 
 struct mdw_exec_info {
@@ -350,7 +350,7 @@ struct mdw_cmd_map_invoke {
 
 struct mdw_cmd_history_tbl {
 	/* history basic struct */
-	uint64_t uid;
+	uint64_t kid;
 	struct list_head ch_tbl_node; //to mpriv
 	uint64_t period_cnt;
 	uint32_t num_subcmds;
