@@ -1065,6 +1065,8 @@ def get_overlay_modules_list():
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/moto_wlc2:moto_wlc2_alg")
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/power/sc9624:sc9624")
         mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/bk_log:bk_log")
+        mgk_64_k61_kleaf_modules.remove("//motorola/kernel/modules/drivers/moto_swap:moto_swap")
+        mgk_64_k61_kleaf_modules.append("//motorola/kernel/modules/drivers/moto_swap5:moto_swap5")
 
         mgk_64_k61_device_modules.append("drivers/regulator/sgm62110-regulator.ko")
         mgk_64_k61_device_modules.append("drivers/gpu/drm/panel/dsi-panel-mot-dummy-vdo-60hz.ko")
