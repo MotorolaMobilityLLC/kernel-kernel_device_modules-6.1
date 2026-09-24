@@ -7245,6 +7245,10 @@ int mtk_drm_get_mode_ext_info_ioctl(struct drm_device *dev, void *data,
 	//memory allocate of array, getting user space pointer of first layer of 2D array
 	user_switch_mode_delay = kcalloc(1, sizeof(enum SWITCH_MODE_DELAY *)
 		* mtk_crtc->avail_modes_num, GFP_KERNEL);
+	if (!user_switch_mode_delay) {
+		DDPPR_ERR("%s alloc mem fail\n", __func__);
+		return -EFAULT;
+	}
 	if (copy_from_user(user_switch_mode_delay, args->switch_mode_delay,
 			sizeof(enum SWITCH_MODE_DELAY *) * mtk_crtc->avail_modes_num) != 0) {
 		DDPPR_ERR("%s alloc mem fail\n", __func__);
@@ -7445,6 +7449,11 @@ int mtk_drm_ioctl_get_all_connector_panel_info(struct drm_device *dev, void *dat
 	check_only_mode = (__panel_ctx.connector_cnt == -1);
 	/* need copy_from_user */
 	if (check_only_mode == false) {
+		if (__panel_ctx.connector_cnt > 0xFFFF) {
+			DDPPR_ERR("%s:%d error, connector_cnt:%d\n",
+				__func__, __LINE__, __panel_ctx.connector_cnt);
+			return -ENOMEM;
+		}
 		ptr = panel_ctx->connector_obj_id;
 		__panel_ctx.connector_obj_id =
 			vmalloc(sizeof(unsigned int) * __panel_ctx.connector_cnt);
