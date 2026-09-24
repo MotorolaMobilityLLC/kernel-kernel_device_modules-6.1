@@ -3880,6 +3880,11 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 	}
 
 	layer_num = l_info->layer_num[disp_idx];
+	if (layer_num > 0xFFFF) {
+		DDPPR_ERR("%s:%d error, layer_num:%d\n",
+			__func__, __LINE__, layer_num);
+		return -ENOMEM;
+	}
 	layer_size = sizeof(struct drm_mtk_layer_config) * layer_num;
 	l_info->input_config[disp_idx] = vzalloc(layer_size);
 	if (l_info->input_config[disp_idx] == NULL) {
